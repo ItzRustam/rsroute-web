@@ -19,7 +19,8 @@ website/
 │   ├── gemini/index.html       # Google Gemini provider guide
 │   ├── mistral/index.html      # MistralAI provider guide
 │   ├── groq/index.html         # Groq provider guide
-│   └── openrouter/index.html   # OpenRouter provider guide
+│   ├── openrouter/index.html   # OpenRouter provider guide
+│   └── openai/index.html       # OpenAI provider guide
 └── assets/
     ├── css/
     │   ├── styles.css          # all styling + light/dark themes + responsive rules
@@ -49,6 +50,7 @@ no includes, no build step.
 | MistralAI | `guide/mistral/index.html` | `/v1/mistral` routes, standard parameter set |
 | Groq | `guide/groq/index.html` | `/v1/groq` routes, why `top_p` is unsupported |
 | OpenRouter | `guide/openrouter/index.html` | `/v1/openrouter` routes, `providers`, app attribution, retries |
+| OpenAI | `guide/openai/index.html` | `/v1/openai` routes, `gpt-6-luna` default, org ID auto-detection, `use_response_api` |
 
 All internal links are relative (`../index.html`, `../gemini/index.html`), so the guide
 works from any subdirectory on any static host. Directory-style URLs
@@ -149,7 +151,7 @@ Everything lives in `index.html`. Sections are marked with comment banners:
 <!-- ================= HERO ================= -->
 <!-- ================= FEATURES ================= -->
 <!-- ================= API REFERENCE ================= -->
-<!-- ================= OPENROUTER ================= -->
+<!-- ================= OPENAI ================= -->
 <!-- ================= QUICKSTART ================= -->
 <!-- ================= FAQ ================= -->
 ```
@@ -159,10 +161,10 @@ The quickstart documents the [`rsroute` Python client](https://www.github.com/It
 
 ### Provider coverage
 
-The site documents four live providers — Google Gemini, MistralAI, Groq and OpenRouter.
-OpenRouter has its own section (`#openrouter`) covering model ids, provider routing
-preferences, app attribution, retries and the `OPENROUTER_API_KEY` requirement.
-OpenAI and HuggingFace are shown as "soon" in the provider strip only.
+The site documents five live providers — Google Gemini, MistralAI, Groq, OpenRouter and OpenAI.
+OpenAI has its own section (`#openai`) covering frontier models, auto-detected organization ID,
+Responses API, retries and the `OPENAI_API_KEY` requirement.
+HuggingFace is shown as "soon" in the provider strip only.
 
 When a new provider is added to the server, update:
 

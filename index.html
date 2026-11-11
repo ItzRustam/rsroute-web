@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>RSRoute — One API for every LLM</title>
-  <meta name="description" content="RSRoute is a self-hostable FastAPI gateway that puts one unified REST API in front of Gemini, Mistral, Groq and OpenRouter. Centralised keys, one master key, zero provider lock-in." />
-  <meta name="keywords" content="RSRoute, LLM gateway, FastAPI, OpenRouter, Gemini, Mistral, Groq, LangChain, self-hosted, unified API" />
+  <meta name="description" content="RSRoute is a self-hostable FastAPI gateway that puts one unified REST API in front of Gemini, Mistral, Groq, OpenRouter and OpenAI. Centralised keys, one master key, zero provider lock-in." />
+  <meta name="keywords" content="RSRoute, LLM gateway, FastAPI, OpenAI, OpenRouter, Gemini, Mistral, Groq, LangChain, self-hosted, unified API" />
   <meta name="theme-color" content="#f7f8fc" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#070a12" media="(prefers-color-scheme: dark)" />
   <meta name="color-scheme" content="light dark" />
@@ -45,7 +45,7 @@
         <a href="#overview">Overview</a>
         <a href="#features">Features</a>
         <a href="#api">API</a>
-        <a href="#openrouter">OpenRouter</a>
+        <a href="#openai">OpenAI</a>
         <a href="guide/index.html">Guide</a>
         <a href="#quickstart">Quickstart</a>
         <a href="#faq">FAQ</a>
@@ -103,7 +103,7 @@
 
           <p class="lede">
             RSRoute is a self-hostable FastAPI gateway that sits in front of Gemini,
-            Mistral, Groq and OpenRouter. Your apps call one endpoint with one payload
+            Mistral, Groq, OpenRouter and OpenAI. Your apps call one endpoint with one payload
             and one master key — RSRoute handles the provider plumbing.
           </p>
 
@@ -122,7 +122,7 @@
 
           <dl class="hero-stats">
             <div>
-              <dt>4</dt>
+              <dt>5</dt>
               <dd>Providers</dd>
             </div>
             <div>
@@ -160,6 +160,7 @@
                   <span class="pill">mistral</span>
                   <span class="pill">groq</span>
                   <span class="pill">openrouter</span>
+                  <span class="pill">openai</span>
                 </div>
               </div>
               <div class="route-card__foot">
@@ -181,8 +182,8 @@
         <span class="provider-name">Google Gemini</span>
         <span class="provider-name">MistralAI</span>
         <span class="provider-name">Groq</span>
-        <span class="provider-name">OpenRouter <span class="chip chip--ok">new</span></span>
-        <span class="provider-name">OpenAI <span class="chip">soon</span></span>
+        <span class="provider-name">OpenRouter</span>
+        <span class="provider-name">OpenAI <span class="chip chip--ok">new</span></span>
         <span class="provider-name">HuggingFace <span class="chip">soon</span></span>
       </div>
     </div>
@@ -256,7 +257,7 @@
             </div>
             <h3>One API, many providers</h3>
             <p>
-              The same request shape works for Gemini, Mistral, Groq and OpenRouter.
+              The same request shape works for Gemini, Mistral, Groq, OpenRouter and OpenAI.
               Switching provider is a URL change, not a refactor — and OpenRouter alone
               opens up hundreds of models behind that one route.
             </p>
@@ -387,18 +388,26 @@
                 <td><code>openai/gpt-oss-120b</code></td>
               </tr>
               <tr>
-                <td><strong>OpenRouter</strong> <span class="chip chip--ok">new</span></td>
+                <td><strong>OpenRouter</strong></td>
                 <td><span class="method method--post">POST</span> <code>/v1/<wbr>openrouter/<wbr>chat</code></td>
                 <td><span class="method method--post">POST</span> <code>/v1/<wbr>openrouter/<wbr>agent</code></td>
                 <td><span class="method method--get">GET</span> <code>/v1/<wbr>openrouter/<wbr>parameters</code></td>
                 <td><code>deepseek/deepseek-v4.1-flash</code></td>
+              </tr>
+              <tr>
+                <td><strong>OpenAI</strong> <span class="chip chip--ok">new</span></td>
+                <td><span class="method method--post">POST</span> <code>/v1/<wbr>openai/<wbr>chat</code></td>
+                <td><span class="method method--post">POST</span> <code>/v1/<wbr>openai/<wbr>agent</code></td>
+                <td><span class="method method--get">GET</span> <code>/v1/<wbr>openai/<wbr>parameters</code></td>
+                <td><code>gpt-6-luna</code></td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <p class="table-note reveal">
-          OpenRouter also accepts <code class="mono">/v1/openrouter/parameter</code> as an alias for
+          OpenAI and OpenRouter also accept <code class="mono">/v1/openai/parameter</code> and
+          <code class="mono">/v1/openrouter/parameter</code> as aliases for
           the parameters endpoint, matching the Gemini and Mistral routes.
         </p>
 
@@ -461,15 +470,15 @@
       </div>
     </section>
 
-    <!-- ================= OPENROUTER ================= -->
-    <section class="section section--tight" id="openrouter">
+    <!-- ================= OPENAI ================= -->
+    <section class="section section--tight" id="openai">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">New provider</span>
-          <h2>OpenRouter is now a first-class route.</h2>
+          <h2>OpenAI is now a first-class route.</h2>
           <p>
-            One key, hundreds of models. OpenRouter aggregates frontier and open-weight
-            models behind a single API — and RSRoute now exposes it with the exact same
+            Frontier intelligence with GPT-6 Luna, automatic organization ID resolution,
+            dual API support (Chat Completions and Responses API), and the exact same
             envelope, auth and agent contract as every other provider.
           </p>
         </div>
@@ -479,12 +488,12 @@
             <div class="feature-row">
               <span class="feature-row__num">01</span>
               <div>
-                <h3>Hundreds of models, one route</h3>
+                <h3>Frontier models &amp; GPT-6 Luna</h3>
                 <p>
-                  Point <code class="mono">model</code> at any OpenRouter model id —
-                  <code class="mono">deepseek/deepseek-v4.1-flash</code> is the default,
-                  but <code class="mono">openai/gpt-4o-mini</code>,
-                  <code class="mono">anthropic/claude-*</code> and open-weight models work the same way.
+                  Default model is <code class="mono">gpt-6-luna</code>, with complete support for
+                  <code class="mono">gpt-4o</code>, <code class="mono">gpt-4o-mini</code>,
+                  <code class="mono">o1</code> and reasoning models. Switch models by passing
+                  <code class="mono">model</code> in the request body.
                 </p>
               </div>
             </div>
@@ -492,11 +501,12 @@
             <div class="feature-row">
               <span class="feature-row__num">02</span>
               <div>
-                <h3>Provider routing preferences</h3>
+                <h3>Auto-detected Organization ID</h3>
                 <p>
-                  Pass <code class="mono">providers</code> to steer OpenRouter's own routing —
-                  for example <code class="mono">{"order": ["OpenAI"]}</code> to prefer a
-                  specific upstream, or to avoid ones you don't want.
+                  Never hardcode organization identifiers in client code. When omitted,
+                  <code class="mono">get_org_id()</code> automatically detects
+                  <code class="mono">OPENAI_ORG_ID</code>, <code class="mono">org_id</code>, or
+                  <code class="mono">organization_id</code> from <code class="mono">.env</code> on both client and server.
                 </p>
               </div>
             </div>
@@ -504,11 +514,11 @@
             <div class="feature-row">
               <span class="feature-row__num">03</span>
               <div>
-                <h3>App attribution built in</h3>
+                <h3>Responses &amp; Chat Completions API</h3>
                 <p>
-                  <code class="mono">app_title</code>, <code class="mono">app_url</code> and
-                  <code class="mono">app_categories</code> are forwarded to OpenRouter so your
-                  usage shows up correctly in its rankings and dashboard.
+                  Toggle <code class="mono">use_response_api=True</code> to take advantage of
+                  OpenAI's latest Responses API, or leave it <code class="mono">False</code> for
+                  standard Chat Completions — both mapped to RSRoute's uniform envelope.
                 </p>
               </div>
             </div>
@@ -516,53 +526,49 @@
             <div class="feature-row">
               <span class="feature-row__num">04</span>
               <div>
-                <h3>Retries and custom base URL</h3>
+                <h3>Extended timeout &amp; automated retries</h3>
                 <p>
-                  <code class="mono">max_retries</code> defaults to <code class="mono">2</code> for
-                  transient upstream failures, and <code class="mono">end_point</code> lets you
-                  override the base URL when you need a proxy.
+                  Network timeout defaults to <code class="mono">60s</code> for chat and
+                  <code class="mono">120s</code> for agents to give complex models sufficient
+                  generation headroom, with <code class="mono">max_retries=2</code> for resilience.
                 </p>
               </div>
             </div>
           </div>
 
           <div class="code-wrap reveal">
-            <div class="code-tabs" role="tablist" aria-label="OpenRouter examples">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-or-client" id="tab-or-client" type="button">Python client</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-or-http" id="tab-or-http" type="button">Raw HTTP</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-or-agent" id="tab-or-agent" type="button">Agent</button>
+            <div class="code-tabs" role="tablist" aria-label="OpenAI examples">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-oa-client" id="tab-oa-client" type="button">Python client</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-oa-http" id="tab-oa-http" type="button">Raw HTTP</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-oa-agent" id="tab-oa-agent" type="button">Agent</button>
             </div>
 
-            <div class="code-panel is-active" id="panel-or-client" role="tabpanel" aria-labelledby="tab-or-client">
-<pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatOpenRouter
+            <div class="code-panel is-active" id="panel-oa-client" role="tabpanel" aria-labelledby="tab-oa-client">
+<pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGPT
 
-openrouter = ChatOpenRouter(
-    model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,  <span class="tok-com"># default</span>
+openai_client = ChatGPT(
+    model=<span class="tok-str">"gpt-6-luna"</span>,  <span class="tok-com"># default</span>
     temperature=<span class="tok-num">0.7</span>,
     max_tokens=<span class="tok-num">4096</span>,
-    app_title=<span class="tok-str">"My App"</span>,
-    app_url=<span class="tok-str">"https://example.com"</span>,
-    providers={<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
+    timeout=<span class="tok-num">60</span>,
+    organization_id=<span class="tok-str">"org-xxxxxxxx"</span>,  <span class="tok-com"># or leave None for auto-detect</span>
 )
 
-<span class="tok-fn">print</span>(openrouter.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello OpenRouter!"</span>))</code></pre>
+<span class="tok-fn">print</span>(openai_client.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Explain quantum entanglement."</span>))</code></pre>
             </div>
 
-            <div class="code-panel" id="panel-or-http" role="tabpanel" aria-labelledby="tab-or-http">
+            <div class="code-panel" id="panel-oa-http" role="tabpanel" aria-labelledby="tab-oa-http">
 <pre><code><span class="tok-key">import</span> requests
 
 resp = requests.<span class="tok-fn">post</span>(
-    <span class="tok-str">"http://localhost:8000/v1/openrouter/chat"</span>,
+    <span class="tok-str">"http://localhost:8000/v1/openai/chat"</span>,
     json={
-        <span class="tok-str">"query"</span>: <span class="tok-str">"Explain mixture-of-experts"</span>,
+        <span class="tok-str">"query"</span>: <span class="tok-str">"Explain quantum entanglement"</span>,
         <span class="tok-str">"master_key"</span>: <span class="tok-str">"RSRoute_my_key"</span>,
-        <span class="tok-str">"model"</span>: <span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
+        <span class="tok-str">"model"</span>: <span class="tok-str">"gpt-6-luna"</span>,
         <span class="tok-str">"temperature"</span>: <span class="tok-num">0.7</span>,
         <span class="tok-str">"max_tokens"</span>: <span class="tok-num">4096</span>,
-        <span class="tok-str">"app_title"</span>: <span class="tok-str">"My App"</span>,
-        <span class="tok-str">"app_url"</span>: <span class="tok-str">"https://example.com"</span>,
-        <span class="tok-str">"max_retries"</span>: <span class="tok-num">2</span>,
-        <span class="tok-str">"providers"</span>: {<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
+        <span class="tok-str">"timeout"</span>: <span class="tok-num">60</span>,
     },
     timeout=<span class="tok-num">60</span>,
 )
@@ -570,35 +576,34 @@ resp = requests.<span class="tok-fn">post</span>(
 <span class="tok-fn">print</span>(resp.<span class="tok-fn">json</span>()[<span class="tok-str">"content"</span>])</code></pre>
             </div>
 
-            <div class="code-panel" id="panel-or-agent" role="tabpanel" aria-labelledby="tab-or-agent">
-<pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> OpenRouterAgent
+            <div class="code-panel" id="panel-oa-agent" role="tabpanel" aria-labelledby="tab-oa-agent">
+<pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GPTAgent
 
-openrouter_agent = OpenRouterAgent(
-    tools=[web_search],
-    model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
+openai_agent = GPTAgent(
+    tools=[calculator],
+    model=<span class="tok-str">"gpt-6-luna"</span>,
     max_tool_calls=<span class="tok-num">10</span>,  <span class="tok-com"># default</span>
 )
 
-<span class="tok-fn">print</span>(openrouter_agent.<span class="tok-fn">invoke</span>(
-    query=<span class="tok-str">"Search the latest news on open-weight models"</span>
+<span class="tok-fn">print</span>(openai_agent.<span class="tok-fn">invoke</span>(
+    query=<span class="tok-str">"What is 123 * 456?"</span>
 ))</code></pre>
             </div>
           </div>
         </div>
 
         <div class="card reveal" style="margin-top:clamp(1.5rem,3vw,2.5rem);border-left:3px solid var(--accent)">
-          <h3 style="margin-top:0">One extra environment variable</h3>
+          <h3 style="margin-top:0">Environment configuration</h3>
           <p style="margin-top:.5rem">
-            Add <code class="mono">OPENROUTER_API_KEY</code> to your <code class="mono">.env</code>
-            alongside the other provider keys. If it's missing, the OpenRouter routes return
-            <code class="mono">error: "No OpenRouter API Key Found, try to edit `.env`"</code>
-            instead of failing silently.
+            Add <code class="mono">OPENAI_API_KEY</code> and optionally <code class="mono">OPENAI_ORG_ID</code>
+            to your <code class="mono">.env</code>. The gateway detects organization keys automatically.
+            If either credential is missing, the endpoint returns an informative in-band error message.
           </p>
           <p style="margin-top:.75rem">
             Every accepted field, its type and its default is documented in the
-            <a href="guide/chat_model/" style="color:var(--accent);text-decoration:underline">chat model guide</a>
-            and the
-            <a href="guide/agent/" style="color:var(--accent);text-decoration:underline">agent guide</a>.
+            <a href="guide/openai/index.html" style="color:var(--accent);text-decoration:underline">OpenAI guide</a>,
+            the <a href="guide/chat_model/" style="color:var(--accent);text-decoration:underline">chat model guide</a>,
+            and the <a href="guide/agent/" style="color:var(--accent);text-decoration:underline">agent guide</a>.
           </p>
         </div>
       </div>
@@ -684,7 +689,7 @@ rsroute_token=RSRoute_my_key</code></pre>
 
             <div class="code-panel is-active" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> (
-    ChatGemini, ChatMistral, ChatGroq, ChatOpenRouter,
+    ChatGemini, ChatMistral, ChatGroq, ChatOpenRouter, ChatGPT,
 )
 
 <span class="tok-com"># Gemini</span>
@@ -693,6 +698,13 @@ gemini = ChatGemini(
     rsroute_url=<span class="tok-str">"http://0.0.0.0:8000"</span>,  <span class="tok-com"># default</span>
 )
 <span class="tok-fn">print</span>(gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is GitHub?"</span>))
+
+<span class="tok-com"># OpenAI — frontier models with org auto-detection</span>
+openai = ChatGPT(
+    model=<span class="tok-str">"gpt-6-luna"</span>,
+    temperature=<span class="tok-num">0.7</span>,
+)
+<span class="tok-fn">print</span>(openai.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello OpenAI!"</span>))
 
 <span class="tok-com"># Groq — same shape, different class</span>
 groq = ChatGroq(
@@ -711,7 +723,7 @@ openrouter = ChatOpenRouter(
 
             <div class="code-panel" id="panel-agent" role="tabpanel" aria-labelledby="tab-agent">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> (
-    GeminiAgent, MistralAgent, GroqAgent, OpenRouterAgent,
+    GeminiAgent, MistralAgent, GroqAgent, OpenRouterAgent, GPTAgent,
 )
 
 <span class="tok-com"># Your own tool — the client runs it for you</span>
@@ -724,6 +736,14 @@ gemini_agent = GeminiAgent(
 )
 <span class="tok-fn">print</span>(gemini_agent.<span class="tok-fn">invoke</span>(
     query=<span class="tok-str">"Latest news on GPT-6 Astra"</span>
+))
+
+openai_agent = GPTAgent(
+    tools=[web_search],
+    model=<span class="tok-str">"gpt-6-luna"</span>,
+)
+<span class="tok-fn">print</span>(openai_agent.<span class="tok-fn">invoke</span>(
+    query=<span class="tok-str">"Explain breakthrough in quantum algorithms"</span>
 ))
 
 mistral_agent = MistralAgent(
@@ -844,8 +864,10 @@ data = resp.<span class="tok-fn">json</span>()
                 Every provider has a matching pair of classes:
                 <code class="mono">ChatGemini</code> / <code class="mono">GeminiAgent</code>,
                 <code class="mono">ChatMistral</code> / <code class="mono">MistralAgent</code>,
-                <code class="mono">ChatGroq</code> / <code class="mono">GroqAgent</code>, and
-                <code class="mono">ChatOpenRouter</code> / <code class="mono">OpenRouterAgent</code>.
+                <code class="mono">ChatGroq</code> / <code class="mono">GroqAgent</code>,
+                <code class="mono">ChatOpenRouter</code> / <code class="mono">OpenRouterAgent</code>, and
+                <code class="mono">ChatGPT</code> (alias <code class="mono">ChatOpenAI</code>) /
+                <code class="mono">GPTAgent</code> (alias <code class="mono">OpenAIAgent</code>).
               </p>
             </div>
           </details>
@@ -856,7 +878,8 @@ data = resp.<span class="tok-fn">json</span>()
               <p>
                 Yes. The provider wrappers in <code class="mono">app/providers/</code> are importable
                 directly — <code class="mono">ChatGemini(...)</code>, <code class="mono">ChatMistralAI(...)</code>,
-                <code class="mono">ChatGroq(...)</code>, <code class="mono">ChatOpenRouter(...)</code>.
+                <code class="mono">ChatGroq(...)</code>, <code class="mono">ChatOpenRouter(...)</code>,
+                and <code class="mono">ChatOpenAI(...)</code>.
                 Both modes share the same abstraction layer, so behaviour is identical.
               </p>
             </div>
@@ -876,14 +899,15 @@ data = resp.<span class="tok-fn">json</span>()
             <summary>What about OpenAI and HuggingFace?</summary>
             <div class="faq__body">
               <p>
-                Both are placeholder stubs in the current tree — license headers only, not wired
-                to routes. Embedding endpoints are marked "coming soon" in the root index.
+                OpenAI is now fully wired as a first-class route: <code class="mono">/v1/openai/chat</code>,
+                <code class="mono">/v1/openai/agent</code> and <code class="mono">/v1/openai/parameters</code>
+                are live, with support for automatic organization ID detection, dual Responses / Chat
+                Completions APIs, and Python client classes <code class="mono">ChatGPT</code> and
+                <code class="mono">GPTAgent</code>.
               </p>
               <p>
-                OpenRouter, by contrast, is fully wired: <code class="mono">/v1/openrouter/chat</code>,
-                <code class="mono">/v1/openrouter/agent</code> and
-                <code class="mono">/v1/openrouter/parameters</code> are live, and the Python client
-                ships <code class="mono">ChatOpenRouter</code> and <code class="mono">OpenRouterAgent</code>.
+                HuggingFace remains a planned provider for a future release. Embedding endpoints
+                are marked "coming soon" in the root index.
               </p>
             </div>
           </details>
@@ -981,6 +1005,7 @@ data = resp.<span class="tok-fn">json</span>()
             <li><a href="guide/mistral/index.html">MistralAI</a></li>
             <li><a href="guide/groq/index.html">Groq</a></li>
             <li><a href="guide/openrouter/index.html">OpenRouter</a></li>
+            <li><a href="guide/openai/index.html">OpenAI</a></li>
           </ul>
         </div>
 

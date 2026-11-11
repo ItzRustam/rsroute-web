@@ -36,7 +36,7 @@
         <a href="../index.html#overview">Overview</a>
         <a href="../index.html#features">Features</a>
         <a href="../index.html#api">API</a>
-        <a href="../index.html#openrouter">OpenRouter</a>
+        <a href="../index.html#openai">OpenAI</a>
         <a href="index.html" class="is-active" aria-current="page">Guide</a>
         <a href="../index.html#faq">FAQ</a>
       </nav>
@@ -91,7 +91,7 @@
         <h1>Everything you need to call RSRoute.</h1>
         <p class="lede">
           RSRoute is a self-hostable FastAPI gateway that puts one REST contract in front of
-          Gemini, Mistral, Groq and OpenRouter. This guide covers what the gateway is, every
+          Gemini, Mistral, Groq, OpenRouter and OpenAI. This guide covers what the gateway is, every
           field it accepts, and how to call it from Python, JavaScript or the
           <code class="mono">rsroute</code> client.
         </p>
@@ -127,6 +127,7 @@
             <a href="mistral/index.html">MistralAI</a>
             <a href="groq/index.html">Groq</a>
             <a href="openrouter/index.html">OpenRouter</a>
+            <a href="openai/index.html">OpenAI</a>
           </nav>
         </div>
       </aside>
@@ -177,7 +178,7 @@
         <!-- ---------- Providers ---------- -->
         <section id="providers">
           <div class="guide-section-head">
-            <span class="eyebrow">Four routes</span>
+            <span class="eyebrow">Five routes</span>
             <h2>Providers</h2>
           </div>
           <p>
@@ -237,7 +238,7 @@
             <a class="provider-card" href="openrouter/index.html">
               <div class="provider-card__top">
                 <h3>OpenRouter</h3>
-                <span class="chip chip--ok">new</span>
+                <span class="chip chip--ok">live</span>
               </div>
               <p>
                 Hundreds of models behind one route, with provider routing preferences, app
@@ -249,14 +250,29 @@
               </div>
               <span class="provider-card__cta">Open guide →</span>
             </a>
+
+            <a class="provider-card" href="openai/index.html">
+              <div class="provider-card__top">
+                <h3>OpenAI</h3>
+                <span class="chip chip--ok">new</span>
+              </div>
+              <p>
+                OpenAI chat and agent routes with gpt-6-luna default, org ID auto-detection,
+                and Responses API support.
+              </p>
+              <div class="provider-card__meta">
+                <span class="chip">/v1/openai</span>
+                <span class="chip">gpt-6-luna</span>
+              </div>
+              <span class="provider-card__cta">Open guide →</span>
+            </a>
           </div>
 
           <div class="callout callout--warn">
             <span class="callout__title">Not wired yet</span>
             <p>
-              OpenAI and HuggingFace exist as placeholder stubs in the source tree — license
-              headers only, no routes. Embedding endpoints are marked "coming soon" in the root
-              index.
+              HuggingFace exists as a placeholder stub in the source tree — license headers only,
+              no routes. Embedding endpoints are marked "coming soon" in the root index.
             </p>
           </div>
         </section>
@@ -319,7 +335,7 @@
                   <td>integer</td>
                   <td><code>2048</code></td>
                   <td>
-                    Upper bound on generated tokens. OpenRouter routes default to
+                    Upper bound on generated tokens. OpenRouter and OpenAI routes default to
                     <code>4096</code> instead.
                   </td>
                 </tr>
@@ -329,7 +345,7 @@
                   <td><code>1.0</code></td>
                   <td>
                     Nucleus sampling boundary. Supported by Gemini and Mistral only — removed from
-                    Groq and OpenRouter.
+                    Groq, OpenRouter and OpenAI.
                   </td>
                 </tr>
                 <tr>
@@ -416,6 +432,56 @@
             </table>
           </div>
 
+          <h3>OpenAI-only fields</h3>
+          <p>
+            The OpenAI routes accept additional parameters for organization resolution, timeout, and API mode.
+          </p>
+          <div class="table-scroll" style="margin-top:1rem">
+            <table class="param-table">
+              <caption class="sr-only">OpenAI-only request parameters</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Parameter</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Default</th>
+                  <th scope="col">Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>organization_id</code> <span class="opt">opt</span></td>
+                  <td>string | null</td>
+                  <td><code>null</code></td>
+                  <td>OpenAI org ID. Automatically loaded from <code>.env</code> via <code>get_org_id()</code> when <code>null</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>org_id</code> <span class="opt">opt</span></td>
+                  <td>string | null</td>
+                  <td><code>null</code></td>
+                  <td>Alias for <code>organization_id</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>use_response_api</code> <span class="opt">opt</span></td>
+                  <td>boolean</td>
+                  <td><code>false</code></td>
+                  <td>Use OpenAI Responses API instead of Chat Completions.</td>
+                </tr>
+                <tr>
+                  <td><code>timeout</code> <span class="opt">opt</span></td>
+                  <td>integer</td>
+                  <td><code>60</code></td>
+                  <td>Network request timeout in seconds (120s for agent route).</td>
+                </tr>
+                <tr>
+                  <td><code>max_retries</code> <span class="opt">opt</span></td>
+                  <td>integer</td>
+                  <td><code>2</code></td>
+                  <td>Automatic retry attempts on failure.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <h3>Environment variables</h3>
           <p>
             Provider keys live in <code class="mono">.env</code> on the gateway host. Applications
@@ -451,6 +517,16 @@
                   <td><code>OPENROUTER_API_KEY</code></td>
                   <td><span class="req">for openrouter</span></td>
                   <td>Missing key returns <code>error: "No OpenRouter API Key Found, try to edit `.env`"</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>OPENAI_API_KEY</code></td>
+                  <td><span class="req">for openai</span></td>
+                  <td>Missing key returns <code>error: "No OpenAI API Key Found, try to edit `.env`"</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>OPENAI_ORG_ID</code></td>
+                  <td><span class="req">for openai</span></td>
+                  <td>Auto-detected via <code>get_org_id()</code>. Missing returns <code>error: "No OpenAI Organization ID Found, try to edit `.env`"</code>.</td>
                 </tr>
                 <tr>
                   <td><code>RSRoute_MASTER_KEY</code></td>
@@ -564,7 +640,8 @@ console.<span class="tok-fn">log</span>(data.content);</code></pre>
           </div>
           <p class="code-caption">
             Swap the path to change provider: <code class="mono">/v1/mistral/chat</code>,
-            <code class="mono">/v1/groq/chat</code>, <code class="mono">/v1/openrouter/chat</code>.
+            <code class="mono">/v1/groq/chat</code>, <code class="mono">/v1/openrouter/chat</code>,
+            <code class="mono">/v1/openai/chat</code>.
             The body shape stays the same.
           </p>
 
@@ -581,7 +658,8 @@ curl http://localhost:8000/
 curl http://localhost:8000/v1/gemini/parameter
 curl http://localhost:8000/v1/mistral/parameter
 curl http://localhost:8000/v1/groq/parameters
-curl http://localhost:8000/v1/openrouter/parameters</code></pre>
+curl http://localhost:8000/v1/openrouter/parameters
+curl http://localhost:8000/v1/openai/parameters</code></pre>
           </div>
         </section>
 
@@ -751,6 +829,7 @@ result = gemini_agent.<span class="tok-fn">invoke</span>(query=<span class="tok-
             <li><a href="mistral/index.html">MistralAI</a></li>
             <li><a href="groq/index.html">Groq</a></li>
             <li><a href="openrouter/index.html">OpenRouter</a></li>
+            <li><a href="openai/index.html">OpenAI</a></li>
           </ul>
         </div>
 

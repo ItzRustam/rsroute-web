@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Agents guide — RSRoute</title>
-  <meta name="description" content="RSRoute agent guide: GeminiAgent, MistralAgent, GroqAgent and OpenRouterAgent — tools_info schema, the ReAct tool loop, max_tool_calls and return values." />
+  <meta name="description" content="RSRoute agent guide: GeminiAgent, MistralAgent, GroqAgent, OpenRouterAgent and GPTAgent (OpenAIAgent) — tools_info schema, the ReAct tool loop, max_tool_calls and return values." />
   <meta name="theme-color" content="#f7f8fc" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#070a12" media="(prefers-color-scheme: dark)" />
   <meta name="color-scheme" content="light dark" />
@@ -35,7 +35,7 @@
         <a href="../../index.html#overview">Overview</a>
         <a href="../../index.html#features">Features</a>
         <a href="../../index.html#api">API</a>
-        <a href="../../index.html#openrouter">OpenRouter</a>
+        <a href="../../index.html#openai">OpenAI</a>
         <a href="../index.html" class="is-active" aria-current="page">Guide</a>
         <a href="../../index.html#faq">FAQ</a>
       </nav>
@@ -337,6 +337,18 @@ agent = GeminiAgent(tools=[web_search, calculator])</code></pre>
                   <td>Provider base URL override, forwarded to the server.</td>
                 </tr>
                 <tr>
+                  <td><code>organization_id</code> <span class="opt">opt</span></td>
+                  <td>str | None</td>
+                  <td><code>None</code></td>
+                  <td>OpenAI only. Auto-detected from <code>.env</code> via <code>get_org_id()</code> when omitted.</td>
+                </tr>
+                <tr>
+                  <td><code>use_response_api</code> <span class="opt">opt</span></td>
+                  <td>bool | None</td>
+                  <td><code>None</code></td>
+                  <td>OpenAI only. Uses Responses API instead of Chat Completions when <code>True</code>.</td>
+                </tr>
+                <tr>
                   <td><code>**kwargs</code> <span class="opt">opt</span></td>
                   <td>any</td>
                   <td>—</td>
@@ -354,8 +366,8 @@ agent = GeminiAgent(tools=[web_search, calculator])</code></pre>
             <h2>Per provider</h2>
           </div>
           <p>
-            All four agent classes behave identically. Only the endpoint and the default model
-            change — plus Gemini's reasoning extras.
+            All five agent classes behave identically. Only the endpoint and the default model
+            change — plus Gemini's reasoning extras and OpenAI's organization resolution.
           </p>
 
           <h3>GeminiAgent</h3>
@@ -416,6 +428,28 @@ agent = OpenRouterAgent(
           <p>
             Full field reference:
             <a class="inline-link" href="../openrouter/index.html">OpenRouter guide</a>.
+          </p>
+
+          <h3>GPTAgent</h3>
+          <p>
+            Endpoint <code class="mono">/v1/openai/agent</code>. Default model
+            <code class="mono">gpt-6-luna</code>. Adds <code class="mono">organization_id</code>
+            (auto-detected from <code class="mono">.env</code> via <code class="mono">get_org_id()</code>),
+            and <code class="mono">use_response_api</code>.
+            Aliases: <code class="mono">OpenAIAgent</code>, <code class="mono">ChatGPTAgent</code>.
+          </p>
+          <div class="code-wrap">
+<pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GPTAgent
+
+agent = GPTAgent(
+    tools=[web_search],
+    model=<span class="tok-str">"gpt-6-luna"</span>,
+    max_tool_calls=<span class="tok-num">10</span>,
+)</code></pre>
+          </div>
+          <p>
+            Full field reference:
+            <a class="inline-link" href="../openai/index.html">OpenAI guide</a>.
           </p>
         </section>
 
@@ -641,6 +675,7 @@ resp = requests.<span class="tok-fn">post</span>(
             <li><a href="../mistral/index.html">MistralAI</a></li>
             <li><a href="../groq/index.html">Groq</a></li>
             <li><a href="../openrouter/index.html">OpenRouter</a></li>
+            <li><a href="../openai/index.html">OpenAI</a></li>
           </ul>
         </div>
 
