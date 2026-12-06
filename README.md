@@ -185,6 +185,9 @@ When a new provider is added to the server, update:
 - The `rsroute` client is documented twice: the per-class API (`ChatGemini`,
   `GeminiAgent`, …) and the unified `init_chat_model` / `init_agent_model`
   wrapper. Keep both in sync with `rsroute-package/rsroute/wrapper.py`.
+- Every client code block is a **two-tab pair**: the provider class on the left,
+  the matching `init_*` call on the right. This applies to the quickstart, the
+  chat model and agent deep dives, and each provider page's `#client` section.
 - REST examples always ship as **Python / JavaScript / cURL** tabs.
 - Provider pages must state the default model, the required env var, and any
   parameter the route does *not* support.
@@ -201,4 +204,5 @@ sticky header degrades to a solid background where unsupported.
 
 `guide.js` uses `navigator.clipboard` for the copy buttons, with an
 `execCommand("copy")` fallback for non-secure contexts such as `file://` or plain
-HTTP on a LAN address.
+HTTP on a LAN address. In tabbed blocks the button copies the visible panel and
+positions itself below the tab bar.

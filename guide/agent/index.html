@@ -148,6 +148,11 @@
             server.
           </p>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="Agent entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-ag-class" id="tab-ag-class" type="button">Provider class</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-ag-init" id="tab-ag-init" type="button">init_agent_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-ag-class" role="tabpanel" aria-labelledby="tab-ag-class">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GeminiAgent
 
 agent = GeminiAgent(tools=[web_search])
@@ -155,6 +160,16 @@ result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"L
 
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
 <span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
+            </div>
+            <div class="code-panel" id="panel-ag-init" role="tabpanel" aria-labelledby="tab-ag-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
+
+agent = <span class="tok-fn">init_agent_model</span>(provider=<span class="tok-str">"gemini"</span>, tools=[web_search])
+result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Latest news on GPT-6 Astra"</span>)
+
+<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
+<span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
+            </div>
           </div>
         </section>
 
@@ -377,6 +392,11 @@ agent = GeminiAgent(tools=[web_search, calculator])</code></pre>
             <code class="mono">thinking_level</code> and <code class="mono">thinking_budget</code>.
           </p>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="Gemini agent entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-ag-gem-class" id="tab-ag-gem-class" type="button">GeminiAgent</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-ag-gem-init" id="tab-ag-gem-init" type="button">init_agent_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-ag-gem-class" role="tabpanel" aria-labelledby="tab-ag-gem-class">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GeminiAgent
 
 agent = GeminiAgent(
@@ -385,28 +405,70 @@ agent = GeminiAgent(
     max_tool_calls=<span class="tok-num">12</span>,
     thinking_level=<span class="tok-str">"high"</span>,
 )</code></pre>
+            </div>
+            <div class="code-panel" id="panel-ag-gem-init" role="tabpanel" aria-labelledby="tab-ag-gem-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
+
+agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"gemini"</span>,
+    tools=[web_search],
+    model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
+    max_tool_calls=<span class="tok-num">12</span>,
+    thinking_level=<span class="tok-str">"high"</span>,
+)</code></pre>
+            </div>
           </div>
 
           <h3>MistralAgent</h3>
           <p>Endpoint <code class="mono">/v1/mistral/agent</code>. Default model <code class="mono">mistral-small-2603</code>.</p>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="Mistral agent entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-ag-mis-class" id="tab-ag-mis-class" type="button">MistralAgent</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-ag-mis-init" id="tab-ag-mis-init" type="button">init_agent_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-ag-mis-class" role="tabpanel" aria-labelledby="tab-ag-mis-class">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> MistralAgent
 
 agent = MistralAgent(
     tools=[web_search],
     model=<span class="tok-str">"mistral-small-2603"</span>,
 )</code></pre>
+            </div>
+            <div class="code-panel" id="panel-ag-mis-init" role="tabpanel" aria-labelledby="tab-ag-mis-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
+
+agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"mistral"</span>,
+    tools=[web_search],
+    model=<span class="tok-str">"mistral-small-2603"</span>,
+)</code></pre>
+            </div>
           </div>
 
           <h3>GroqAgent</h3>
           <p>Endpoint <code class="mono">/v1/groq/agent</code>. Default model <code class="mono">openai/gpt-oss-120b</code>.</p>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="Groq agent entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-ag-gro-class" id="tab-ag-gro-class" type="button">GroqAgent</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-ag-gro-init" id="tab-ag-gro-init" type="button">init_agent_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-ag-gro-class" role="tabpanel" aria-labelledby="tab-ag-gro-class">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GroqAgent
 
 agent = GroqAgent(
     tools=[web_search],
     model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
 )</code></pre>
+            </div>
+            <div class="code-panel" id="panel-ag-gro-init" role="tabpanel" aria-labelledby="tab-ag-gro-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
+
+agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"groq"</span>,
+    tools=[web_search],
+    model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
+)</code></pre>
+            </div>
           </div>
 
           <h3>OpenRouterAgent</h3>
@@ -418,6 +480,11 @@ agent = GroqAgent(
             <code class="mono">providers</code>. Alias <code class="mono">ChatOpenRouterAgent</code>.
           </p>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="OpenRouter agent entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-ag-or-class" id="tab-ag-or-class" type="button">OpenRouterAgent</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-ag-or-init" id="tab-ag-or-init" type="button">init_agent_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-ag-or-class" role="tabpanel" aria-labelledby="tab-ag-or-class">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> OpenRouterAgent
 
 agent = OpenRouterAgent(
@@ -425,6 +492,17 @@ agent = OpenRouterAgent(
     model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
     providers={<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
 )</code></pre>
+            </div>
+            <div class="code-panel" id="panel-ag-or-init" role="tabpanel" aria-labelledby="tab-ag-or-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
+
+agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"openrouter"</span>,
+    tools=[web_search],
+    model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
+    providers={<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
+)</code></pre>
+            </div>
           </div>
           <p>
             Full field reference:
@@ -440,6 +518,11 @@ agent = OpenRouterAgent(
             Aliases: <code class="mono">OpenAIAgent</code>, <code class="mono">ChatGPTAgent</code>.
           </p>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="OpenAI agent entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-ag-oai-class" id="tab-ag-oai-class" type="button">GPTAgent</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-ag-oai-init" id="tab-ag-oai-init" type="button">init_agent_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-ag-oai-class" role="tabpanel" aria-labelledby="tab-ag-oai-class">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GPTAgent
 
 agent = GPTAgent(
@@ -447,6 +530,17 @@ agent = GPTAgent(
     model=<span class="tok-str">"gpt-6-luna"</span>,
     max_tool_calls=<span class="tok-num">10</span>,
 )</code></pre>
+            </div>
+            <div class="code-panel" id="panel-ag-oai-init" role="tabpanel" aria-labelledby="tab-ag-oai-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
+
+agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"openai"</span>,
+    tools=[web_search],
+    model=<span class="tok-str">"gpt-6-luna"</span>,
+    max_tool_calls=<span class="tok-num">10</span>,
+)</code></pre>
+            </div>
           </div>
           <p>
             Full field reference:

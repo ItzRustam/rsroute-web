@@ -448,6 +448,11 @@ console.<span class="tok-fn">log</span>(data.content);</code></pre>
             <h2>rsroute client</h2>
           </div>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="OpenRouter chat model entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-r-cls" id="tab-r-cls" type="button">ChatOpenRouter</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-r-init" id="tab-r-init" type="button">init_chat_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-r-cls" role="tabpanel" aria-labelledby="tab-r-cls">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatOpenRouter
 
 openrouter = ChatOpenRouter(
@@ -463,6 +468,25 @@ openrouter = ChatOpenRouter(
 
 result = openrouter.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello OpenRouter!"</span>)
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
+            </div>
+            <div class="code-panel" id="panel-r-init" role="tabpanel" aria-labelledby="tab-r-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
+
+openrouter = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"openrouter"</span>,
+    model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
+    temperature=<span class="tok-num">0.7</span>,
+    max_tokens=<span class="tok-num">4096</span>,
+    app_title=<span class="tok-str">"My App"</span>,
+    app_url=<span class="tok-str">"https://example.com"</span>,
+    app_categories=[<span class="tok-str">"coding"</span>],
+    max_retries=<span class="tok-num">2</span>,
+    providers={<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
+)
+
+result = openrouter.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello OpenRouter!"</span>)
+<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
+            </div>
           </div>
           <p class="code-caption">
             <code class="mono">OpenRouter</code> is an alias for <code class="mono">ChatOpenRouter</code>.
@@ -470,6 +494,11 @@ result = openrouter.<span class="tok-fn">invoke</span>(query=<span class="tok-st
 
           <h3>Agent</h3>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="OpenRouter agent entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-r-ag-cls" id="tab-r-ag-cls" type="button">OpenRouterAgent</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-r-ag-init" id="tab-r-ag-init" type="button">init_agent_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-r-ag-cls" role="tabpanel" aria-labelledby="tab-r-ag-cls">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> OpenRouterAgent
 
 agent = OpenRouterAgent(
@@ -481,6 +510,21 @@ agent = OpenRouterAgent(
 result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Search the latest open-weight model releases"</span>)
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
 <span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
+            </div>
+            <div class="code-panel" id="panel-r-ag-init" role="tabpanel" aria-labelledby="tab-r-ag-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
+
+agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"openrouter"</span>,
+    tools=[web_search],
+    model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
+    providers={<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
+)
+
+result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Search the latest open-weight model releases"</span>)
+<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
+<span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
+            </div>
           </div>
           <p class="code-caption">
             <code class="mono">ChatOpenRouterAgent</code> is an alias for

@@ -672,8 +672,8 @@ rsroute_token=RSRoute_my_key</code></pre>
               <div>
                 <h3>Call any provider</h3>
                 <p>
-                  Same shape for every provider — swap the class, keep the code.
-                  <code class="mono">rsroute_url</code> defaults to
+                  One function for every provider — swap the <code class="mono">provider</code>
+                  string, keep the code. <code class="mono">rsroute_url</code> defaults to
                   <code class="mono">http://0.0.0.0:8000</code>.
                 </p>
               </div>
@@ -688,33 +688,35 @@ rsroute_token=RSRoute_my_key</code></pre>
             </div>
 
             <div class="code-panel is-active" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
-<pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> (
-    ChatGemini, ChatMistral, ChatGroq, ChatOpenRouter, ChatGPT,
-)
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
 
-<span class="tok-com"># Gemini</span>
-gemini = ChatGemini(
+<span class="tok-com"># Swap the provider string — the code stays the same</span>
+gemini = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"gemini"</span>,
     model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
     rsroute_url=<span class="tok-str">"http://0.0.0.0:8000"</span>,  <span class="tok-com"># default</span>
 )
 <span class="tok-fn">print</span>(gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is GitHub?"</span>))
 
 <span class="tok-com"># OpenAI — frontier models with org auto-detection</span>
-openai = ChatGPT(
+openai = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"openai"</span>,
     model=<span class="tok-str">"gpt-6-luna"</span>,
     temperature=<span class="tok-num">0.7</span>,
 )
 <span class="tok-fn">print</span>(openai.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello OpenAI!"</span>))
 
-<span class="tok-com"># Groq — same shape, different class</span>
-groq = ChatGroq(
+<span class="tok-com"># Groq — same shape, different provider</span>
+groq = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"groq"</span>,
     model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
     temperature=<span class="tok-num">0.7</span>,
 )
 <span class="tok-fn">print</span>(groq.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello Groq!"</span>))
 
 <span class="tok-com"># OpenRouter — hundreds of models behind one route</span>
-openrouter = ChatOpenRouter(
+openrouter = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"openrouter"</span>,
     model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
     temperature=<span class="tok-num">0.7</span>,
 )
@@ -722,15 +724,14 @@ openrouter = ChatOpenRouter(
             </div>
 
             <div class="code-panel" id="panel-agent" role="tabpanel" aria-labelledby="tab-agent">
-<pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> (
-    GeminiAgent, MistralAgent, GroqAgent, OpenRouterAgent, GPTAgent,
-)
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
 
 <span class="tok-com"># Your own tool — the client runs it for you</span>
 <span class="tok-key">def</span> <span class="tok-fn">web_search</span>(query: <span class="tok-key">str</span>) -&gt; <span class="tok-key">str</span>:
     ...
 
-gemini_agent = GeminiAgent(
+gemini_agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"gemini"</span>,
     tools=[web_search],
     max_tool_calls=<span class="tok-num">12</span>,  <span class="tok-com"># default 10</span>
 )
@@ -738,7 +739,8 @@ gemini_agent = GeminiAgent(
     query=<span class="tok-str">"Latest news on GPT-6 Astra"</span>
 ))
 
-openai_agent = GPTAgent(
+openai_agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"openai"</span>,
     tools=[web_search],
     model=<span class="tok-str">"gpt-6-luna"</span>,
 )
@@ -746,7 +748,8 @@ openai_agent = GPTAgent(
     query=<span class="tok-str">"Explain breakthrough in quantum algorithms"</span>
 ))
 
-mistral_agent = MistralAgent(
+mistral_agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"mistral"</span>,
     tools=[web_search],
     model=<span class="tok-str">"mistral-small-2603"</span>,
 )
@@ -754,7 +757,8 @@ mistral_agent = MistralAgent(
     query=<span class="tok-str">"What is the weather in Paris?"</span>
 ))
 
-openrouter_agent = OpenRouterAgent(
+openrouter_agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"openrouter"</span>,
     tools=[web_search],
     model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
 )

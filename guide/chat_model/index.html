@@ -138,12 +138,29 @@
             response dictionary.
           </p>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="Chat model entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-cm-class" id="tab-cm-class" type="button">Provider class</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-cm-init" id="tab-cm-init" type="button">init_chat_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-cm-class" role="tabpanel" aria-labelledby="tab-cm-class">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGemini
 
 gemini = ChatGemini(model=<span class="tok-str">"gemini-3.5-flash-lite"</span>)
 result = gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is GitHub?"</span>)
 
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
+            </div>
+            <div class="code-panel" id="panel-cm-init" role="tabpanel" aria-labelledby="tab-cm-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
+
+gemini = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"gemini"</span>,
+    model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
+)
+result = gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is GitHub?"</span>)
+
+<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
+            </div>
           </div>
           <p>
             <code class="mono">invoke()</code> is the canonical method. <code class="mono">__call__</code>
@@ -314,6 +331,11 @@ rsroute_token=RSRoute_my_key</code></pre>
             <code class="mono">gemini-3.5-flash-lite</code>.
           </p>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="Gemini chat model entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-cm-gem-class" id="tab-cm-gem-class" type="button">ChatGemini</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-cm-gem-init" id="tab-cm-gem-init" type="button">init_chat_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-cm-gem-class" role="tabpanel" aria-labelledby="tab-cm-gem-class">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGemini
 
 gemini = ChatGemini(
@@ -323,6 +345,19 @@ gemini = ChatGemini(
     thinking_level=<span class="tok-str">"high"</span>,
     thinking_budget=<span class="tok-num">1024</span>,
 )</code></pre>
+            </div>
+            <div class="code-panel" id="panel-cm-gem-init" role="tabpanel" aria-labelledby="tab-cm-gem-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
+
+gemini = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"gemini"</span>,
+    model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
+    temperature=<span class="tok-num">0.7</span>,
+    max_tokens=<span class="tok-num">2048</span>,
+    thinking_level=<span class="tok-str">"high"</span>,
+    thinking_budget=<span class="tok-num">1024</span>,
+)</code></pre>
+            </div>
           </div>
 
           <h3>ChatMistral</h3>
@@ -332,12 +367,27 @@ gemini = ChatGemini(
             the same class.
           </p>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="Mistral chat model entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-cm-mis-class" id="tab-cm-mis-class" type="button">ChatMistral</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-cm-mis-init" id="tab-cm-mis-init" type="button">init_chat_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-cm-mis-class" role="tabpanel" aria-labelledby="tab-cm-mis-class">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatMistral
 
 mistral = ChatMistral(
     model=<span class="tok-str">"mistral-small-2603"</span>,
     temperature=<span class="tok-num">0.7</span>,
 )</code></pre>
+            </div>
+            <div class="code-panel" id="panel-cm-mis-init" role="tabpanel" aria-labelledby="tab-cm-mis-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
+
+mistral = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"mistral"</span>,
+    model=<span class="tok-str">"mistral-small-2603"</span>,
+    temperature=<span class="tok-num">0.7</span>,
+)</code></pre>
+            </div>
           </div>
 
           <h3>ChatGroq</h3>
@@ -346,12 +396,27 @@ mistral = ChatMistral(
             accept <code class="mono">top_p</code>.
           </p>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="Groq chat model entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-cm-gro-class" id="tab-cm-gro-class" type="button">ChatGroq</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-cm-gro-init" id="tab-cm-gro-init" type="button">init_chat_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-cm-gro-class" role="tabpanel" aria-labelledby="tab-cm-gro-class">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGroq
 
 groq = ChatGroq(
     model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
     temperature=<span class="tok-num">0.7</span>,
 )</code></pre>
+            </div>
+            <div class="code-panel" id="panel-cm-gro-init" role="tabpanel" aria-labelledby="tab-cm-gro-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
+
+groq = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"groq"</span>,
+    model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
+    temperature=<span class="tok-num">0.7</span>,
+)</code></pre>
+            </div>
           </div>
 
           <h3>ChatOpenRouter</h3>
@@ -362,6 +427,11 @@ groq = ChatGroq(
             <code class="mono">providers</code>. Alias <code class="mono">OpenRouter</code>.
           </p>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="OpenRouter chat model entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-cm-or-class" id="tab-cm-or-class" type="button">ChatOpenRouter</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-cm-or-init" id="tab-cm-or-init" type="button">init_chat_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-cm-or-class" role="tabpanel" aria-labelledby="tab-cm-or-class">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatOpenRouter
 
 openrouter = ChatOpenRouter(
@@ -371,6 +441,19 @@ openrouter = ChatOpenRouter(
     max_retries=<span class="tok-num">2</span>,
     providers={<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
 )</code></pre>
+            </div>
+            <div class="code-panel" id="panel-cm-or-init" role="tabpanel" aria-labelledby="tab-cm-or-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
+
+openrouter = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"openrouter"</span>,
+    model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
+    app_title=<span class="tok-str">"My App"</span>,
+    app_url=<span class="tok-str">"https://example.com"</span>,
+    max_retries=<span class="tok-num">2</span>,
+    providers={<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
+)</code></pre>
+            </div>
           </div>
           <p>
             Full field reference:
@@ -385,6 +468,11 @@ openrouter = ChatOpenRouter(
             and default timeout of 60 seconds. Alias: <code class="mono">ChatOpenAI</code>.
           </p>
           <div class="code-wrap">
+            <div class="code-tabs" role="tablist" aria-label="OpenAI chat model entry points">
+              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-cm-oai-class" id="tab-cm-oai-class" type="button">ChatGPT</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-cm-oai-init" id="tab-cm-oai-init" type="button">init_chat_model</button>
+            </div>
+            <div class="code-panel is-active" id="panel-cm-oai-class" role="tabpanel" aria-labelledby="tab-cm-oai-class">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGPT
 
 client = ChatGPT(
@@ -394,6 +482,19 @@ client = ChatGPT(
     timeout=<span class="tok-num">60</span>,
     organization_id=<span class="tok-str">"org-xxxxxxxx"</span>,  <span class="tok-com"># or leave None for auto-detect</span>
 )</code></pre>
+            </div>
+            <div class="code-panel" id="panel-cm-oai-init" role="tabpanel" aria-labelledby="tab-cm-oai-init">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
+
+client = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"openai"</span>,
+    model=<span class="tok-str">"gpt-6-luna"</span>,
+    temperature=<span class="tok-num">0.7</span>,
+    max_tokens=<span class="tok-num">4096</span>,
+    timeout=<span class="tok-num">60</span>,
+    organization_id=<span class="tok-str">"org-xxxxxxxx"</span>,  <span class="tok-com"># or leave None for auto-detect</span>
+)</code></pre>
+            </div>
           </div>
           <p>
             Full field reference:
