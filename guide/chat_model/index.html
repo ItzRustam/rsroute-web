@@ -108,6 +108,7 @@
             <a href="#install">Install &amp; key</a>
             <a href="#arguments">Arguments</a>
             <a href="#providers">Per provider</a>
+            <a href="#wrapper">Unified wrapper</a>
             <a href="#messages">Messages &amp; system prompt</a>
             <a href="#response">Return value</a>
             <a href="#rest">REST equivalent</a>
@@ -398,6 +399,92 @@ client = ChatGPT(
             Full field reference:
             <a class="inline-link" href="../openai/index.html">OpenAI guide</a>.
           </p>
+        </section>
+
+        <!-- ---------- Unified wrapper ---------- -->
+        <section id="wrapper">
+          <div class="guide-section-head">
+            <span class="eyebrow">One entry point</span>
+            <h2>Unified wrapper</h2>
+          </div>
+          <p>
+            <code class="mono">init_chat_model()</code> picks the class for you from a
+            <code class="mono">provider</code> string, which is handy when the provider is
+            configuration rather than code.
+          </p>
+          <div class="code-wrap">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
+
+model = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"openrouter"</span>,
+    model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
+    app_title=<span class="tok-str">"My App"</span>,
+    temperature=<span class="tok-num">0.5</span>,
+)
+
+<span class="tok-fn">print</span>(<span class="tok-fn">type</span>(model).__name__)  <span class="tok-com"># ChatOpenRouter</span>
+<span class="tok-fn">print</span>(model.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello"</span>)[<span class="tok-str">"content"</span>])</code></pre>
+          </div>
+          <p>
+            Valid keys are <code class="mono">gemini</code>, <code class="mono">openai</code>,
+            <code class="mono">mistral</code>, <code class="mono">openrouter</code> and
+            <code class="mono">groq</code> — matched case-insensitively after trimming. An unknown
+            key raises <code class="mono">ValueError</code>.
+          </p>
+          <p>
+            The returned object is the same class you would have constructed directly, so
+            <code class="mono">invoke()</code>, <code class="mono">get_params()</code> and the
+            response envelope behave identically.
+          </p>
+
+          <h3>How arguments are routed</h3>
+          <p>
+            Common arguments are passed through as-is. Extra keywords are matched against the
+            target class signature, so provider-specific options work without importing the class:
+          </p>
+          <div class="code-wrap">
+<pre><code><span class="tok-com"># Gemini keeps the thinking controls</span>
+gemini = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"gemini"</span>,
+    thinking_level=<span class="tok-str">"high"</span>,
+    thinking_budget=<span class="tok-num">1024</span>,
+)
+
+<span class="tok-com"># Groq does not declare them, so they are dropped</span>
+groq = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"groq"</span>,
+    thinking_level=<span class="tok-str">"high"</span>,
+)</code></pre>
+          </div>
+          <div class="callout callout--warn">
+            <span class="callout__title">Unsupported keywords fail silently</span>
+            <p>
+              A keyword the provider class does not declare is discarded — no
+              <code>TypeError</code>, no warning. Check <code>get_params()</code> if a setting
+              seems to have no effect.
+            </p>
+          </div>
+
+          <h3>Wrapper defaults</h3>
+          <ul>
+            <li>
+              <code class="mono">temperature</code> defaults to <code class="mono">0.7</code> and
+              is always sent. Pass <code class="mono">temperature=None</code> to omit it.
+            </li>
+            <li>
+              <code class="mono">max_token</code> is accepted as an alias for
+              <code class="mono">max_tokens</code>.
+            </li>
+            <li>
+              Any argument left as <code class="mono">None</code> is dropped before the class is
+              built, so it never appears in the request body.
+            </li>
+          </ul>
+          <div class="code-wrap">
+<pre><code><span class="tok-com"># max_token is normalised to max_tokens</span>
+groq = <span class="tok-fn">init_chat_model</span>(provider=<span class="tok-str">"groq"</span>, max_token=<span class="tok-num">512</span>)
+<span class="tok-fn">print</span>(groq.<span class="tok-fn">get_params</span>())  <span class="tok-com"># {'max_tokens': 512, 'temperature': 0.7}</span></code></pre>
+          </div>
         </section>
 
         <!-- ---------- Messages ---------- -->

@@ -43,9 +43,9 @@ no includes, no build step.
 
 | Page | Path | Contents |
 | :--- | :--- | :--- |
-| Hub | `guide/index.html` | What RSRoute is, provider cards, all server parameters, REST examples (Python / JS / cURL), client usage, envelope, errors |
-| Chat models | `guide/chat_model/index.html` | Constructor arguments, per-provider differences, message shaping, return value |
-| Agents | `guide/agent/index.html` | Tool loop mechanics, `tools_info` schema, `max_tool_calls`, error cases |
+| Hub | `guide/index.html` | What RSRoute is, provider cards, all server parameters, REST examples (Python / JS / cURL), client usage, unified wrapper, envelope, errors |
+| Chat models | `guide/chat_model/index.html` | Constructor arguments, per-provider differences, `init_chat_model`, message shaping, return value |
+| Agents | `guide/agent/index.html` | Tool loop mechanics, `tools_info` schema, `max_tool_calls`, `init_agent_model`, error cases |
 | Gemini | `guide/gemini/index.html` | `/v1/gemini` routes, `thinking_level` / `thinking_budget` |
 | MistralAI | `guide/mistral/index.html` | `/v1/mistral` routes, standard parameter set |
 | Groq | `guide/groq/index.html` | `/v1/groq` routes, why `top_p` is unsupported |
@@ -182,6 +182,9 @@ When a new provider is added to the server, update:
   `guide/`. The main page links to it instead.
 - Each guide page follows the same section order: *What it is → Routes → Server
   parameters → REST example → rsroute client → Notes*.
+- The `rsroute` client is documented twice: the per-class API (`ChatGemini`,
+  `GeminiAgent`, …) and the unified `init_chat_model` / `init_agent_model`
+  wrapper. Keep both in sync with `rsroute-package/rsroute/wrapper.py`.
 - REST examples always ship as **Python / JavaScript / cURL** tabs.
 - Provider pages must state the default model, the required env var, and any
   parameter the route does *not* support.

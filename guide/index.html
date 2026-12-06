@@ -109,6 +109,7 @@
             <a href="#parameters">Server parameters</a>
             <a href="#rest">REST API</a>
             <a href="#client">rsroute client</a>
+            <a href="#wrapper">Unified wrapper</a>
             <a href="#envelope">Response envelope</a>
             <a href="#errors">Errors</a>
           </nav>
@@ -722,6 +723,164 @@ result = gemini_agent.<span class="tok-fn">invoke</span>(query=<span class="tok-
             <a class="inline-link" href="chat_model/index.html">chat model guide</a> and
             <a class="inline-link" href="agent/index.html">agent guide</a>.
           </p>
+          <p>
+            Prefer a single entry point? <code class="mono">init_chat_model()</code> and
+            <code class="mono">init_agent_model()</code> pick the class from a provider string —
+            see <a class="inline-link" href="#wrapper">Unified wrapper</a>.
+          </p>
+        </section>
+
+        <!-- ---------- Unified wrapper ---------- -->
+        <section id="wrapper">
+          <div class="guide-section-head">
+            <span class="eyebrow">One entry point</span>
+            <h2>Unified wrapper</h2>
+          </div>
+          <p>
+            Instead of importing a class per provider, you can call
+            <code class="mono">init_chat_model()</code> or <code class="mono">init_agent_model()</code>
+            with a <code class="mono">provider</code> string. Both live in
+            <code class="mono">rsroute.wrapper</code> and are re-exported from the package root, so
+            <code class="mono">from rsroute import init_chat_model</code> works too.
+          </p>
+          <div class="code-wrap">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model, init_agent_model
+
+model = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"gemini"</span>,
+    model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
+    temperature=<span class="tok-num">0.4</span>,
+)
+<span class="tok-fn">print</span>(<span class="tok-fn">type</span>(model).__name__)   <span class="tok-com"># ChatGemini</span>
+
+agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"groq"</span>,
+    tools=[web_search],
+    max_tool_calls=<span class="tok-num">6</span>,
+)
+<span class="tok-fn">print</span>(<span class="tok-fn">type</span>(agent).__name__)   <span class="tok-com"># GroqAgent</span></code></pre>
+          </div>
+          <p>
+            The wrapper returns a normal provider instance — everything in the
+            <a class="inline-link" href="chat_model/index.html">chat model</a> and
+            <a class="inline-link" href="agent/index.html">agent</a> guides applies unchanged.
+          </p>
+
+          <h3>Accepted providers</h3>
+          <p>
+            <code class="mono">provider</code> is trimmed and lower-cased, so
+            <code class="mono">"  GeMiNi "</code> resolves to Gemini. Anything else raises
+            <code class="mono">ValueError</code> listing the valid keys.
+          </p>
+          <div class="table-scroll" style="margin-top:1.25rem">
+            <table class="param-table">
+              <caption class="sr-only">Wrapper provider keys and returned classes</caption>
+              <thead>
+                <tr>
+                  <th scope="col">provider</th>
+                  <th scope="col">init_chat_model</th>
+                  <th scope="col">init_agent_model</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>gemini</code></td>
+                  <td><code>ChatGemini</code></td>
+                  <td><code>GeminiAgent</code></td>
+                </tr>
+                <tr>
+                  <td><code>openai</code></td>
+                  <td><code>ChatGPT</code></td>
+                  <td><code>ChatGPTAgent</code></td>
+                </tr>
+                <tr>
+                  <td><code>mistral</code></td>
+                  <td><code>ChatMistral</code></td>
+                  <td><code>MistralAgent</code></td>
+                </tr>
+                <tr>
+                  <td><code>openrouter</code></td>
+                  <td><code>ChatOpenRouter</code></td>
+                  <td><code>ChatOpenRouterAgent</code></td>
+                </tr>
+                <tr>
+                  <td><code>groq</code></td>
+                  <td><code>ChatGroq</code></td>
+                  <td><code>GroqAgent</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout--warn">
+            <span class="callout__title">Pass the bare provider name to the agent wrapper</span>
+            <p>
+              <code>init_agent_model</code> appends <code>_agent</code> itself. Passing
+              <code>provider="gemini_agent"</code> looks up <code>gemini_agent_agent</code> and
+              fails — even though the error message lists the <code>*_agent</code> keys.
+            </p>
+          </div>
+
+          <h3>Shared arguments</h3>
+          <p>
+            Both functions accept the common constructor arguments and forward them to the
+            provider class: <code class="mono">model</code>, <code class="mono">timeout</code>,
+            <code class="mono">master_key</code>, <code class="mono">max_tokens</code>,
+            <code class="mono">system_prompt</code>, <code class="mono">temperature</code>,
+            <code class="mono">end_point</code> and <code class="mono">rsroute_url</code>.
+            <code class="mono">init_agent_model</code> adds <code class="mono">tools</code> and
+            <code class="mono">max_tool_calls</code>.
+          </p>
+          <p>
+            Any other keyword is treated as provider-specific. The wrapper inspects the target
+            class signature and forwards only the names that class actually declares — so
+            <code class="mono">thinking_level</code> reaches Gemini, <code class="mono">app_title</code>
+            reaches OpenRouter, and a parameter the provider does not support is dropped silently
+            rather than raising <code class="mono">TypeError</code>.
+          </p>
+          <div class="code-wrap">
+<pre><code><span class="tok-com"># thinking_level is kept for Gemini…</span>
+gemini = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"gemini"</span>,
+    thinking_level=<span class="tok-str">"high"</span>,
+    thinking_budget=<span class="tok-num">2048</span>,
+)
+
+<span class="tok-com"># …and silently ignored for Groq.</span>
+groq = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"groq"</span>,
+    thinking_level=<span class="tok-str">"high"</span>,
+)</code></pre>
+          </div>
+
+          <h3>Differences from the direct classes</h3>
+          <ul>
+            <li>
+              <strong><code class="mono">temperature</code> defaults to <code class="mono">0.7</code></strong>
+              in the wrapper, so it is always sent. Pass <code class="mono">temperature=None</code>
+              to omit it and let the server decide.
+            </li>
+            <li>
+              <strong><code class="mono">max_token</code> is accepted as an alias</strong> for
+              <code class="mono">max_tokens</code> and normalised before the request is built.
+            </li>
+            <li>
+              <strong>Every <code class="mono">None</code> value is dropped</strong> before the
+              provider class is constructed, so unset fields never reach the request body.
+            </li>
+            <li>
+              <strong><code class="mono">max_tool_calling</code> is not the loop cap.</strong>
+              The wrapper forwards it to the request body (the server ignores it); the client-side
+              limit is still <code class="mono">max_tool_calls</code>, default <code class="mono">10</code>.
+            </li>
+          </ul>
+          <div class="callout">
+            <span class="callout__title">Agent tools are still required</span>
+            <p>
+              <code>init_agent_model</code> does not relax the agent rules: a missing or empty
+              <code>tools</code> list raises <code>ValueError</code>, and every item must be a
+              LangChain <code>StructuredTool</code>.
+            </p>
+          </div>
         </section>
 
         <!-- ---------- Envelope ---------- -->

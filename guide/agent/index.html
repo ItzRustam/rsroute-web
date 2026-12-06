@@ -107,6 +107,7 @@
             <a href="#tools">Defining tools</a>
             <a href="#arguments">Arguments</a>
             <a href="#providers">Per provider</a>
+            <a href="#wrapper">Unified wrapper</a>
             <a href="#response">Return value</a>
             <a href="#rest">REST equivalent</a>
             <a href="#limits">Limits &amp; errors</a>
@@ -451,6 +452,100 @@ agent = GPTAgent(
             Full field reference:
             <a class="inline-link" href="../openai/index.html">OpenAI guide</a>.
           </p>
+        </section>
+
+        <!-- ---------- Unified wrapper ---------- -->
+        <section id="wrapper">
+          <div class="guide-section-head">
+            <span class="eyebrow">One entry point</span>
+            <h2>Unified wrapper</h2>
+          </div>
+          <p>
+            <code class="mono">init_agent_model()</code> builds the right agent class from a
+            <code class="mono">provider</code> string. It is re-exported from the package root, so
+            <code class="mono">from rsroute import init_agent_model</code> works.
+          </p>
+          <div class="code-wrap">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
+
+agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"mistral"</span>,
+    tools=[web_search],
+    model=<span class="tok-str">"mistral-small-2603"</span>,
+    max_tool_calls=<span class="tok-num">6</span>,
+)
+
+<span class="tok-fn">print</span>(<span class="tok-fn">type</span>(agent).__name__)  <span class="tok-com"># MistralAgent</span>
+<span class="tok-fn">print</span>(agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is the weather in Paris?"</span>)[<span class="tok-str">"content"</span>])</code></pre>
+          </div>
+          <p>
+            Valid keys are <code class="mono">gemini</code>, <code class="mono">openai</code>,
+            <code class="mono">mistral</code>, <code class="mono">openrouter</code> and
+            <code class="mono">groq</code> — the same names as the chat wrapper, matched
+            case-insensitively.
+          </p>
+          <div class="callout callout--warn">
+            <span class="callout__title">Do not append <code>_agent</code> yourself</span>
+            <p>
+              The wrapper adds the suffix internally. <code>provider="gemini_agent"</code> resolves
+              to <code>gemini_agent_agent</code> and raises <code>ValueError</code>, even though the
+              error text lists the <code>*_agent</code> keys.
+            </p>
+          </div>
+
+          <h3>Arguments</h3>
+          <p>
+            Everything the agent classes accept is available: <code class="mono">tools</code>,
+            <code class="mono">max_tool_calls</code>, <code class="mono">model</code>,
+            <code class="mono">timeout</code>, <code class="mono">master_key</code>,
+            <code class="mono">max_tokens</code>, <code class="mono">system_prompt</code>,
+            <code class="mono">temperature</code>, <code class="mono">end_point</code> and
+            <code class="mono">rsroute_url</code>. Provider-specific keywords are matched against
+            the target class signature and forwarded only when declared.
+          </p>
+          <div class="code-wrap">
+<pre><code><span class="tok-com"># Gemini keeps thinking_level; Groq drops it</span>
+gemini_agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"gemini"</span>,
+    tools=[web_search],
+    thinking_level=<span class="tok-str">"high"</span>,
+)
+
+groq_agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"groq"</span>,
+    tools=[web_search],
+    thinking_level=<span class="tok-str">"high"</span>,  <span class="tok-com"># ignored</span>
+)</code></pre>
+          </div>
+
+          <h3>Wrapper defaults</h3>
+          <ul>
+            <li>
+              <code class="mono">temperature</code> defaults to <code class="mono">0.7</code> and
+              is always sent; pass <code class="mono">temperature=None</code> to omit it.
+            </li>
+            <li>
+              <code class="mono">max_token</code> is accepted as an alias for
+              <code class="mono">max_tokens</code>.
+            </li>
+            <li>
+              <code class="mono">max_tool_calls</code> still defaults to <code class="mono">10</code>
+              and remains the client-side loop cap.
+            </li>
+            <li>
+              <code class="mono">max_tool_calling</code> is <em>not</em> the loop cap. The wrapper
+              forwards it to the request body, where the server ignores it — use
+              <code class="mono">max_tool_calls</code> to bound the loop.
+            </li>
+          </ul>
+          <div class="callout">
+            <span class="callout__title">Agent rules still apply</span>
+            <p>
+              <code>tools</code> is still required and must be a non-empty list of LangChain
+              <code>StructuredTool</code> objects. A missing list raises
+              <code>ValueError</code>; a wrong type raises <code>TypeError</code>.
+            </p>
+          </div>
         </section>
 
         <!-- ---------- Response ---------- -->
