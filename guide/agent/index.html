@@ -105,9 +105,10 @@
             <a href="#overview">Overview</a>
             <a href="#how-it-works">How the loop works</a>
             <a href="#tools">Defining tools</a>
+            <a href="#prebuilt-tools">Built-in tools</a>
             <a href="#arguments">Arguments</a>
-            <a href="#providers">Per provider</a>
             <a href="#wrapper">Unified wrapper</a>
+            <a href="#providers">Per provider</a>
             <a href="#response">Return value</a>
             <a href="#rest">REST equivalent</a>
             <a href="#limits">Limits &amp; errors</a>
@@ -148,11 +149,6 @@
             server.
           </p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="Agent entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-ag-class" id="tab-ag-class" type="button">Provider class</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-ag-init" id="tab-ag-init" type="button">init_agent_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-ag-class" role="tabpanel" aria-labelledby="tab-ag-class">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GeminiAgent
 
 agent = GeminiAgent(tools=[web_search])
@@ -160,16 +156,6 @@ result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"L
 
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
 <span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
-            </div>
-            <div class="code-panel" id="panel-ag-init" role="tabpanel" aria-labelledby="tab-ag-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
-
-agent = <span class="tok-fn">init_agent_model</span>(provider=<span class="tok-str">"gemini"</span>, tools=[web_search])
-result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Latest news on GPT-6 Astra"</span>)
-
-<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
-<span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
-            </div>
           </div>
         </section>
 
@@ -267,6 +253,82 @@ agent = GeminiAgent(tools=[web_search, calculator])</code></pre>
             with both <code class="mono">name</code> and <code class="mono">description</code> as
             strings.
           </p>
+        </section>
+
+        <!-- ---------- Prebuilt tools ---------- -->
+        <section id="prebuilt-tools">
+          <div class="guide-section-head">
+            <span class="eyebrow">Batteries included</span>
+            <h2>Built-in tools (<code>rsroute.tools</code>)</h2>
+          </div>
+          <p>
+            The <code class="mono">rsroute</code> Python package includes seven prebuilt LangChain
+            <code class="mono">StructuredTool</code>s in <code class="mono">rsroute.tools</code>
+            so you can wire up web search, Wikipedia lookups, sandboxed execution, and server
+            introspection without writing boilerplate.
+          </p>
+          <div class="table-scroll" style="margin-top:1.25rem">
+            <table class="param-table">
+              <caption class="sr-only">Built-in tools in rsroute.tools</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tool</th>
+                  <th scope="col">Arguments</th>
+                  <th scope="col">Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>web_search</code></td>
+                  <td><code>query</code>, <code>max_result=5</code></td>
+                  <td>DuckDuckGo web search via <code>ddgs</code> returning titles, URLs, and snippets.</td>
+                </tr>
+                <tr>
+                  <td><code>search_wikipedia</code></td>
+                  <td><code>topic</code>, <code>language="en"</code></td>
+                  <td>Retrieves full plain-text content of a Wikipedia article via <code>wikipediaapi</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>run_command</code></td>
+                  <td><code>command</code>, <code>timeout=30</code></td>
+                  <td>Executes a shell command in an isolated temporary directory with a minimal environment.</td>
+                </tr>
+                <tr>
+                  <td><code>run_python_code</code></td>
+                  <td><code>code</code>, <code>timeout=30</code></td>
+                  <td>Runs a Python snippet string in a temporary sandboxed subprocess.</td>
+                </tr>
+                <tr>
+                  <td><code>run_python_file</code></td>
+                  <td><code>file_path</code>, <code>timeout=30</code></td>
+                  <td>Executes an existing <code>.py</code> file in a temporary sandboxed subprocess.</td>
+                </tr>
+                <tr>
+                  <td><code>check_server_online</code></td>
+                  <td><code>timeout=5</code></td>
+                  <td>Checks the RSRoute root endpoint (<code>URLS["root"]</code>) and returns online status &amp; JSON.</td>
+                </tr>
+                <tr>
+                  <td><code>get_providers_params</code></td>
+                  <td><code>provider</code>, <code>timeout=5</code></td>
+                  <td>Fetches <code>/v1/&lt;provider&gt;/parameters</code> metadata for any supported provider.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-wrap">
+<pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GPTAgent
+<span class="tok-key">from</span> rsroute.tools <span class="tok-key">import</span> web_search, search_wikipedia, run_python_code
+
+agent = GPTAgent(
+    tools=[web_search, search_wikipedia, run_python_code],
+    model=<span class="tok-str">"gpt-6-luna"</span>,
+)
+
+result = agent.<span class="tok-fn">invoke</span>(<span class="tok-str">"Look up the Fibonacci sequence on Wikipedia and compute F(20)."</span>)
+<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
+<span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
+          </div>
         </section>
 
         <!-- ---------- Arguments ---------- -->
@@ -375,6 +437,44 @@ agent = GeminiAgent(tools=[web_search, calculator])</code></pre>
           </div>
         </section>
 
+        <!-- ---------- Wrapper ---------- -->
+        <section id="wrapper">
+          <div class="guide-section-head">
+            <span class="eyebrow">Factory interface</span>
+            <h2>Unified wrapper (<code>init_agent_model</code>)</h2>
+          </div>
+          <p>
+            Use <code class="mono">init_agent_model(provider, tools=..., ...)</code> from
+            <code class="mono">rsroute</code> (added in v0.1.2) to spin up any supported agent
+            (<code class="mono">"gemini"</code>, <code class="mono">"openai"</code>,
+            <code class="mono">"mistral"</code>, <code class="mono">"openrouter"</code>, or
+            <code class="mono">"groq"</code>) through a single call.
+          </p>
+          <div class="code-wrap">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
+<span class="tok-key">from</span> rsroute.tools <span class="tok-key">import</span> web_search
+
+agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"openrouter"</span>,
+    tools=[web_search],
+    max_tool_calls=<span class="tok-num">8</span>,
+    providers={<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
+    thinking_level=<span class="tok-str">"high"</span>,  <span class="tok-com"># ignored cleanly for non-Gemini providers</span>
+)
+
+res = agent.<span class="tok-fn">invoke</span>(<span class="tok-str">"Summarize today's Python release news."</span>)
+<span class="tok-fn">print</span>(res[<span class="tok-str">"content"</span>])</code></pre>
+          </div>
+          <div class="callout">
+            <span class="callout__title">Filtered per provider</span>
+            <p>
+              Like <code>init_chat_model</code>, <code>init_agent_model</code> inspects the target
+              agent class constructor and forwards only supported provider parameters, plus aliases
+              <code>max_token</code> → <code>max_tokens</code>.
+            </p>
+          </div>
+        </section>
+
         <!-- ---------- Per provider ---------- -->
         <section id="providers">
           <div class="guide-section-head">
@@ -392,11 +492,6 @@ agent = GeminiAgent(tools=[web_search, calculator])</code></pre>
             <code class="mono">thinking_level</code> and <code class="mono">thinking_budget</code>.
           </p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="Gemini agent entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-ag-gem-class" id="tab-ag-gem-class" type="button">GeminiAgent</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-ag-gem-init" id="tab-ag-gem-init" type="button">init_agent_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-ag-gem-class" role="tabpanel" aria-labelledby="tab-ag-gem-class">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GeminiAgent
 
 agent = GeminiAgent(
@@ -405,70 +500,28 @@ agent = GeminiAgent(
     max_tool_calls=<span class="tok-num">12</span>,
     thinking_level=<span class="tok-str">"high"</span>,
 )</code></pre>
-            </div>
-            <div class="code-panel" id="panel-ag-gem-init" role="tabpanel" aria-labelledby="tab-ag-gem-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
-
-agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"gemini"</span>,
-    tools=[web_search],
-    model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
-    max_tool_calls=<span class="tok-num">12</span>,
-    thinking_level=<span class="tok-str">"high"</span>,
-)</code></pre>
-            </div>
           </div>
 
           <h3>MistralAgent</h3>
           <p>Endpoint <code class="mono">/v1/mistral/agent</code>. Default model <code class="mono">mistral-small-2603</code>.</p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="Mistral agent entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-ag-mis-class" id="tab-ag-mis-class" type="button">MistralAgent</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-ag-mis-init" id="tab-ag-mis-init" type="button">init_agent_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-ag-mis-class" role="tabpanel" aria-labelledby="tab-ag-mis-class">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> MistralAgent
 
 agent = MistralAgent(
     tools=[web_search],
     model=<span class="tok-str">"mistral-small-2603"</span>,
 )</code></pre>
-            </div>
-            <div class="code-panel" id="panel-ag-mis-init" role="tabpanel" aria-labelledby="tab-ag-mis-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
-
-agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"mistral"</span>,
-    tools=[web_search],
-    model=<span class="tok-str">"mistral-small-2603"</span>,
-)</code></pre>
-            </div>
           </div>
 
           <h3>GroqAgent</h3>
           <p>Endpoint <code class="mono">/v1/groq/agent</code>. Default model <code class="mono">openai/gpt-oss-120b</code>.</p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="Groq agent entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-ag-gro-class" id="tab-ag-gro-class" type="button">GroqAgent</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-ag-gro-init" id="tab-ag-gro-init" type="button">init_agent_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-ag-gro-class" role="tabpanel" aria-labelledby="tab-ag-gro-class">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GroqAgent
 
 agent = GroqAgent(
     tools=[web_search],
     model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
 )</code></pre>
-            </div>
-            <div class="code-panel" id="panel-ag-gro-init" role="tabpanel" aria-labelledby="tab-ag-gro-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
-
-agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"groq"</span>,
-    tools=[web_search],
-    model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
-)</code></pre>
-            </div>
           </div>
 
           <h3>OpenRouterAgent</h3>
@@ -480,11 +533,6 @@ agent = <span class="tok-fn">init_agent_model</span>(
             <code class="mono">providers</code>. Alias <code class="mono">ChatOpenRouterAgent</code>.
           </p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="OpenRouter agent entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-ag-or-class" id="tab-ag-or-class" type="button">OpenRouterAgent</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-ag-or-init" id="tab-ag-or-init" type="button">init_agent_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-ag-or-class" role="tabpanel" aria-labelledby="tab-ag-or-class">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> OpenRouterAgent
 
 agent = OpenRouterAgent(
@@ -492,17 +540,6 @@ agent = OpenRouterAgent(
     model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
     providers={<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
 )</code></pre>
-            </div>
-            <div class="code-panel" id="panel-ag-or-init" role="tabpanel" aria-labelledby="tab-ag-or-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
-
-agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"openrouter"</span>,
-    tools=[web_search],
-    model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
-    providers={<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
-)</code></pre>
-            </div>
           </div>
           <p>
             Full field reference:
@@ -518,11 +555,6 @@ agent = <span class="tok-fn">init_agent_model</span>(
             Aliases: <code class="mono">OpenAIAgent</code>, <code class="mono">ChatGPTAgent</code>.
           </p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="OpenAI agent entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-ag-oai-class" id="tab-ag-oai-class" type="button">GPTAgent</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-ag-oai-init" id="tab-ag-oai-init" type="button">init_agent_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-ag-oai-class" role="tabpanel" aria-labelledby="tab-ag-oai-class">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GPTAgent
 
 agent = GPTAgent(
@@ -530,116 +562,11 @@ agent = GPTAgent(
     model=<span class="tok-str">"gpt-6-luna"</span>,
     max_tool_calls=<span class="tok-num">10</span>,
 )</code></pre>
-            </div>
-            <div class="code-panel" id="panel-ag-oai-init" role="tabpanel" aria-labelledby="tab-ag-oai-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
-
-agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"openai"</span>,
-    tools=[web_search],
-    model=<span class="tok-str">"gpt-6-luna"</span>,
-    max_tool_calls=<span class="tok-num">10</span>,
-)</code></pre>
-            </div>
           </div>
           <p>
             Full field reference:
             <a class="inline-link" href="../openai/index.html">OpenAI guide</a>.
           </p>
-        </section>
-
-        <!-- ---------- Unified wrapper ---------- -->
-        <section id="wrapper">
-          <div class="guide-section-head">
-            <span class="eyebrow">One entry point</span>
-            <h2>Unified wrapper</h2>
-          </div>
-          <p>
-            <code class="mono">init_agent_model()</code> builds the right agent class from a
-            <code class="mono">provider</code> string. It is re-exported from the package root, so
-            <code class="mono">from rsroute import init_agent_model</code> works.
-          </p>
-          <div class="code-wrap">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
-
-agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"mistral"</span>,
-    tools=[web_search],
-    model=<span class="tok-str">"mistral-small-2603"</span>,
-    max_tool_calls=<span class="tok-num">6</span>,
-)
-
-<span class="tok-fn">print</span>(<span class="tok-fn">type</span>(agent).__name__)  <span class="tok-com"># MistralAgent</span>
-<span class="tok-fn">print</span>(agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is the weather in Paris?"</span>)[<span class="tok-str">"content"</span>])</code></pre>
-          </div>
-          <p>
-            Valid keys are <code class="mono">gemini</code>, <code class="mono">openai</code>,
-            <code class="mono">mistral</code>, <code class="mono">openrouter</code> and
-            <code class="mono">groq</code> — the same names as the chat wrapper, matched
-            case-insensitively.
-          </p>
-          <div class="callout callout--warn">
-            <span class="callout__title">Do not append <code>_agent</code> yourself</span>
-            <p>
-              The wrapper adds the suffix internally. <code>provider="gemini_agent"</code> resolves
-              to <code>gemini_agent_agent</code> and raises <code>ValueError</code>, even though the
-              error text lists the <code>*_agent</code> keys.
-            </p>
-          </div>
-
-          <h3>Arguments</h3>
-          <p>
-            Everything the agent classes accept is available: <code class="mono">tools</code>,
-            <code class="mono">max_tool_calls</code>, <code class="mono">model</code>,
-            <code class="mono">timeout</code>, <code class="mono">master_key</code>,
-            <code class="mono">max_tokens</code>, <code class="mono">system_prompt</code>,
-            <code class="mono">temperature</code>, <code class="mono">end_point</code> and
-            <code class="mono">rsroute_url</code>. Provider-specific keywords are matched against
-            the target class signature and forwarded only when declared.
-          </p>
-          <div class="code-wrap">
-<pre><code><span class="tok-com"># Gemini keeps thinking_level; Groq drops it</span>
-gemini_agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"gemini"</span>,
-    tools=[web_search],
-    thinking_level=<span class="tok-str">"high"</span>,
-)
-
-groq_agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"groq"</span>,
-    tools=[web_search],
-    thinking_level=<span class="tok-str">"high"</span>,  <span class="tok-com"># ignored</span>
-)</code></pre>
-          </div>
-
-          <h3>Wrapper defaults</h3>
-          <ul>
-            <li>
-              <code class="mono">temperature</code> defaults to <code class="mono">0.7</code> and
-              is always sent; pass <code class="mono">temperature=None</code> to omit it.
-            </li>
-            <li>
-              <code class="mono">max_token</code> is accepted as an alias for
-              <code class="mono">max_tokens</code>.
-            </li>
-            <li>
-              <code class="mono">max_tool_calls</code> still defaults to <code class="mono">10</code>
-              and remains the client-side loop cap.
-            </li>
-            <li>
-              <code class="mono">max_tool_calling</code> is <em>not</em> the loop cap. The wrapper
-              forwards it to the request body, where the server ignores it — use
-              <code class="mono">max_tool_calls</code> to bound the loop.
-            </li>
-          </ul>
-          <div class="callout">
-            <span class="callout__title">Agent rules still apply</span>
-            <p>
-              <code>tools</code> is still required and must be a non-empty list of LangChain
-              <code>StructuredTool</code> objects. A missing list raises
-              <code>ValueError</code>; a wrong type raises <code>TypeError</code>.
-            </p>
-          </div>
         </section>
 
         <!-- ---------- Response ---------- -->
@@ -774,40 +701,53 @@ resp = requests.<span class="tok-fn">post</span>(
             <h2>Limits &amp; errors</h2>
           </div>
           <p>
-            The agent raises on the client side in a few specific cases:
+            The agent raises on the client side or on server status errors in these cases:
           </p>
           <ul>
             <li>
               <strong>ValueError</strong> — <code class="mono">tools</code> is <code class="mono">None</code>
-              or empty.
+              or empty, or the model named an unknown tool or gave no arguments.
             </li>
             <li>
               <strong>TypeError</strong> — a tool is not a LangChain <code class="mono">StructuredTool</code>.
             </li>
             <li>
               <strong>RuntimeError</strong> — the resolved URL does not end in
-              <code class="mono">/agent</code>.
+              <code class="mono">/agent</code>, or the HTTP transport call failed.
             </li>
             <li>
               <strong>BufferError</strong> — the loop hit <code class="mono">max_tool_calls</code>.
             </li>
             <li>
-              <strong>ValueError</strong> — the model named a tool that is not in your list, or
-              supplied no arguments for a call.
+              <strong>RSRouteError subclasses</strong> (<code class="mono">AuthenticationError</code> 401,
+              <code class="mono">InvalidRequest</code> 400, <code class="mono">SchemaError</code> 422,
+              <code class="mono">RateLimitError</code> 429, <code class="mono">InvalidAPIkey</code> 503,
+              <code class="mono">TimeOutError</code> 504, <code class="mono">UnknownError</code>) —
+              raised immediately via <code class="mono">verify_status()</code> if the initial request,
+              <code class="mono">ainvoke()</code>, or any turn in the ReAct loop receives a non-200
+              status code (before any tool runs for that turn).
             </li>
           </ul>
           <div class="callout callout--warn">
-            <span class="callout__title">BufferError is not a provider error</span>
+            <span class="callout__title">Errors stop the tool loop immediately</span>
             <p>
-              Hitting <code>max_tool_calls</code> raises out of <code>invoke()</code> — it does not
-              come back in the response envelope. Catch it if your tools can loop.
+              Both <code>BufferError</code> and server status-code exceptions (e.g.
+              <code>RateLimitError</code> mid-loop or <code>AuthenticationError</code> on turn 1)
+              abort execution before running tools for that response. Wrap
+              <code>agent.invoke()</code> in <code>try / except</code>.
             </p>
           </div>
           <div class="code-wrap">
-<pre><code><span class="tok-key">try</span>:
+<pre><code><span class="tok-key">from</span> rsroute.error <span class="tok-key">import</span> RateLimitError, RSRouteError
+
+<span class="tok-key">try</span>:
     result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Research this thoroughly"</span>)
 <span class="tok-key">except</span> <span class="tok-fn">BufferError</span>:
-    <span class="tok-fn">print</span>(<span class="tok-str">"Agent exceeded max_tool_calls"</span>)</code></pre>
+    <span class="tok-fn">print</span>(<span class="tok-str">"Agent exceeded max_tool_calls"</span>)
+<span class="tok-key">except</span> RateLimitError:
+    <span class="tok-fn">print</span>(<span class="tok-str">"Upstream provider rate limit reached during agent loop"</span>)
+<span class="tok-key">except</span> RSRouteError <span class="tok-key">as</span> exc:
+    <span class="tok-fn">print</span>(<span class="tok-str">f"Gateway error ({exc.status_code}): {exc}"</span>)</code></pre>
           </div>
           <div class="callout">
             <span class="callout__title">ainvoke is not async</span>
@@ -882,7 +822,8 @@ resp = requests.<span class="tok-fn">post</span>(
       <div class="footer-bottom">
         <span>&copy; 2026 ItzRustam (Rustam Bhadouriya) &middot; BSD-3-Clause</span>
         <div class="badge-row">
-          <span class="chip">v1-starter-version</span>
+          <span class="chip">server v1.1.0</span>
+          <span class="chip">client v0.1.3</span>
           <span class="chip">in development</span>
           <span class="chip chip--ok">&#9679; self-hosted</span>
         </div>

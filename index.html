@@ -96,7 +96,7 @@
         <div class="hero-copy">
           <span class="hero-badge">
             <span class="dot" aria-hidden="true"></span>
-            v1 starter &middot; in development
+            server v1.1.0 &middot; client v0.1.3
           </span>
 
           <h1>One API for <span class="grad-text">every LLM</span>.</h1>
@@ -288,9 +288,9 @@
             </div>
             <h3>Consistent envelope</h3>
             <p>
-              <code class="mono">content</code>, <code class="mono">usage_metadata</code>,
-              <code class="mono">response_metadata</code> and
-              <code class="mono">initlized_parameters</code> — always present, always the same keys.
+              <code class="mono">status_code</code>, <code class="mono">content</code>,
+              <code class="mono">usage_metadata</code>, <code class="mono">response_metadata</code>
+              and <code class="mono">initlized_parameters</code> — always present, always the same keys.
             </p>
           </article>
 
@@ -305,7 +305,7 @@
             <h3>Agentic tool-calling</h3>
             <p>
               Send <code class="mono">tools_info</code> and the model decides which tool to
-              call. RSRoute advertises tools but never executes them — your app stays in control.
+              call. Use <code class="mono">rsroute.tools</code> or bring your own — your app stays in control.
             </p>
           </article>
 
@@ -442,6 +442,7 @@
             </div>
             <div class="code-panel is-active" id="panel-envelope" role="tabpanel" aria-labelledby="tab-envelope">
 <pre><code>{
+  <span class="tok-key">"status_code"</span>: <span class="tok-num">200</span>,
   <span class="tok-key">"content"</span>: <span class="tok-str">"Here is the summary…"</span>,
   <span class="tok-key">"query"</span>: [<span class="tok-str">"Summarise this document"</span>],
   <span class="tok-key">"error"</span>: <span class="tok-str">"No Error Found"</span>,
@@ -460,11 +461,17 @@
         </div>
 
         <div class="card reveal" style="margin-top:clamp(1.5rem,3vw,2.5rem);border-left:3px solid var(--warn)">
-          <h3 style="margin-top:0">Errors are reported in-band</h3>
+          <h3 style="margin-top:0">HTTP status codes match the JSON body</h3>
           <p style="margin-top:.5rem">
-            Auth failures, missing provider keys and provider exceptions all return
-            <strong>HTTP 200</strong> with <code class="mono">error</code> populated and
-            <code class="mono">login: false</code>. Clients must inspect the body, not the status code.
+            As of <strong>v1.1.0</strong>, RSRoute returns semantic HTTP status codes
+            (<code class="mono">400</code> bad input, <code class="mono">401</code> auth,
+            <code class="mono">422</code> schema, <code class="mono">429</code> rate limit,
+            <code class="mono">500</code> server config, <code class="mono">502</code> upstream failure,
+            <code class="mono">503</code> missing API key, <code class="mono">504</code> timeout)
+            matching <code class="mono">status_code</code> in the JSON body. The
+            <code class="mono">rsroute</code> client (v0.1.3) automatically maps these to typed
+            <code class="mono">RSRouteError</code> exceptions — see the
+            <a href="guide/index.html#errors" style="color:var(--accent);text-decoration:underline">status code &amp; error guide</a>.
           </p>
         </div>
       </div>
@@ -597,7 +604,9 @@ openai_agent = GPTAgent(
           <p style="margin-top:.5rem">
             Add <code class="mono">OPENAI_API_KEY</code> and optionally <code class="mono">OPENAI_ORG_ID</code>
             to your <code class="mono">.env</code>. The gateway detects organization keys automatically.
-            If either credential is missing, the endpoint returns an informative in-band error message.
+            Missing <code class="mono">OPENAI_API_KEY</code> returns <code class="mono">503 Service Unavailable</code>,
+            and missing organization ID returns <code class="mono">400 Bad Request</code> with a matching
+            JSON <code class="mono">status_code</code>.
           </p>
           <p style="margin-top:.75rem">
             Every accepted field, its type and its default is documented in the
@@ -628,7 +637,7 @@ openai_agent = GPTAgent(
                 <h3>Install the client</h3>
                 <p>
                   The <code class="mono">rsroute</code> package is a thin Python wrapper around the
-                  gateway. Requires Python 3.14+.
+                  gateway. Requires Python 3.10+.
                 </p>
                 <div class="code-wrap">
 <pre><code>pip install rsroute</code></pre>
@@ -672,8 +681,8 @@ rsroute_token=RSRoute_my_key</code></pre>
               <div>
                 <h3>Call any provider</h3>
                 <p>
-                  One function for every provider — swap the <code class="mono">provider</code>
-                  string, keep the code. <code class="mono">rsroute_url</code> defaults to
+                  Same shape for every provider — swap the class, keep the code.
+                  <code class="mono">rsroute_url</code> defaults to
                   <code class="mono">http://0.0.0.0:8000</code>.
                 </p>
               </div>
@@ -683,55 +692,83 @@ rsroute_token=RSRoute_my_key</code></pre>
           <div class="code-wrap reveal">
             <div class="code-tabs" role="tablist" aria-label="Client examples">
               <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-chat" id="tab-chat" type="button">Chat model</button>
+              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-wrapper" id="tab-wrapper" type="button">Wrapper &amp; tools</button>
               <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-agent" id="tab-agent" type="button">Agent</button>
               <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-http" id="tab-http" type="button">Raw HTTP</button>
             </div>
 
             <div class="code-panel is-active" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
+<pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> (
+    ChatGemini, ChatMistral, ChatGroq, ChatOpenRouter, ChatGPT,
+)
 
-<span class="tok-com"># Swap the provider string — the code stays the same</span>
-gemini = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"gemini"</span>,
+<span class="tok-com"># Gemini</span>
+gemini = ChatGemini(
     model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
     rsroute_url=<span class="tok-str">"http://0.0.0.0:8000"</span>,  <span class="tok-com"># default</span>
 )
 <span class="tok-fn">print</span>(gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is GitHub?"</span>))
 
 <span class="tok-com"># OpenAI — frontier models with org auto-detection</span>
-openai = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"openai"</span>,
+openai = ChatGPT(
     model=<span class="tok-str">"gpt-6-luna"</span>,
     temperature=<span class="tok-num">0.7</span>,
 )
 <span class="tok-fn">print</span>(openai.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello OpenAI!"</span>))
 
-<span class="tok-com"># Groq — same shape, different provider</span>
-groq = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"groq"</span>,
+<span class="tok-com"># Groq — same shape, different class</span>
+groq = ChatGroq(
     model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
     temperature=<span class="tok-num">0.7</span>,
 )
 <span class="tok-fn">print</span>(groq.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello Groq!"</span>))
 
 <span class="tok-com"># OpenRouter — hundreds of models behind one route</span>
-openrouter = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"openrouter"</span>,
+openrouter = ChatOpenRouter(
     model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
     temperature=<span class="tok-num">0.7</span>,
 )
 <span class="tok-fn">print</span>(openrouter.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello OpenRouter!"</span>))</code></pre>
             </div>
 
+            <div class="code-panel" id="panel-wrapper" role="tabpanel" aria-labelledby="tab-wrapper">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model, init_agent_model
+<span class="tok-key">from</span> rsroute.tools <span class="tok-key">import</span> web_search, search_wikipedia
+<span class="tok-key">from</span> rsroute.error <span class="tok-key">import</span> AuthenticationError, RSRouteError
+
+<span class="tok-com"># Switch providers via one parameter — extras are auto-filtered</span>
+llm = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"gemini"</span>,
+    model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
+    thinking_level=<span class="tok-str">"high"</span>,
+)
+
+<span class="tok-com"># Unified agent with prebuilt tools from rsroute.tools</span>
+agent = <span class="tok-fn">init_agent_model</span>(
+    provider=<span class="tok-str">"openai"</span>,
+    tools=[web_search, search_wikipedia],
+    max_tool_calls=<span class="tok-num">8</span>,
+)
+
+<span class="tok-key">try</span>:
+    res = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Latest Python release notes"</span>)
+    <span class="tok-fn">print</span>(res[<span class="tok-str">"content"</span>])
+<span class="tok-key">except</span> AuthenticationError <span class="tok-key">as</span> exc:
+    <span class="tok-fn">print</span>(<span class="tok-str">"Bad master_key:"</span>, exc)
+<span class="tok-key">except</span> RSRouteError <span class="tok-key">as</span> exc:
+    <span class="tok-fn">print</span>(exc.status_code, exc)</code></pre>
+            </div>
+
             <div class="code-panel" id="panel-agent" role="tabpanel" aria-labelledby="tab-agent">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
+<pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> (
+    GeminiAgent, MistralAgent, GroqAgent, OpenRouterAgent, GPTAgent,
+)
 
 <span class="tok-com"># Your own tool — the client runs it for you</span>
 <span class="tok-key">def</span> <span class="tok-fn">web_search</span>(query: <span class="tok-key">str</span>) -&gt; <span class="tok-key">str</span>:
     ...
 
-gemini_agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"gemini"</span>,
+gemini_agent = GeminiAgent(
     tools=[web_search],
     max_tool_calls=<span class="tok-num">12</span>,  <span class="tok-com"># default 10</span>
 )
@@ -739,8 +776,7 @@ gemini_agent = <span class="tok-fn">init_agent_model</span>(
     query=<span class="tok-str">"Latest news on GPT-6 Astra"</span>
 ))
 
-openai_agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"openai"</span>,
+openai_agent = GPTAgent(
     tools=[web_search],
     model=<span class="tok-str">"gpt-6-luna"</span>,
 )
@@ -748,8 +784,7 @@ openai_agent = <span class="tok-fn">init_agent_model</span>(
     query=<span class="tok-str">"Explain breakthrough in quantum algorithms"</span>
 ))
 
-mistral_agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"mistral"</span>,
+mistral_agent = MistralAgent(
     tools=[web_search],
     model=<span class="tok-str">"mistral-small-2603"</span>,
 )
@@ -757,8 +792,7 @@ mistral_agent = <span class="tok-fn">init_agent_model</span>(
     query=<span class="tok-str">"What is the weather in Paris?"</span>
 ))
 
-openrouter_agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"openrouter"</span>,
+openrouter_agent = OpenRouterAgent(
     tools=[web_search],
     model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
 )
@@ -776,14 +810,14 @@ resp = requests.<span class="tok-fn">post</span>(
         <span class="tok-str">"query"</span>: <span class="tok-str">"Explain vector databases"</span>,
         <span class="tok-str">"master_key"</span>: <span class="tok-str">"RSRoute_my_key"</span>,
         <span class="tok-str">"temperature"</span>: <span class="tok-num">0.7</span>,
-        <span class="tok-str">"max_tokens"</span>: <span class="tok-num">2048</span>,
+        <span class="tok-str">"max_tokens"</span>: <span class="tok-num">4096</span>,
     },
     timeout=<span class="tok-num">60</span>,
 )
 
 data = resp.<span class="tok-fn">json</span>()
-<span class="tok-key">if</span> data[<span class="tok-str">"error"</span>] != <span class="tok-str">"No Error Found"</span>:
-    <span class="tok-key">raise</span> <span class="tok-fn">RuntimeError</span>(data[<span class="tok-str">"error"</span>])
+<span class="tok-key">if</span> resp.status_code != <span class="tok-num">200</span>:
+    <span class="tok-key">raise</span> <span class="tok-fn">RuntimeError</span>(<span class="tok-str">f"{resp.status_code}: {data.get('error')}"</span>)
 
 <span class="tok-fn">print</span>(data[<span class="tok-str">"content"</span>])</code></pre>
             </div>
@@ -840,12 +874,25 @@ data = resp.<span class="tok-fn">json</span>()
           </details>
 
           <details>
-            <summary>Why do errors come back as HTTP 200?</summary>
+            <summary>How are errors and status codes handled?</summary>
             <div class="faq__body">
               <p>
-                RSRoute reports failures in-band: the response body carries
-                <code class="mono">error</code> and <code class="mono">login: false</code>.
-                Always check the body rather than relying on the status code.
+                Since server <strong>v1.1.0</strong>, RSRoute returns matching HTTP status codes
+                and JSON <code class="mono">status_code</code> fields: <code class="mono">200</code>
+                on success, <code class="mono">400</code> on bad input, <code class="mono">401</code>
+                on auth failure, <code class="mono">422</code> on FastAPI schema errors,
+                <code class="mono">429</code> on rate limits, <code class="mono">500</code> on server
+                config errors, <code class="mono">502</code> on upstream failures,
+                <code class="mono">503</code> when a provider API key is missing, and
+                <code class="mono">504</code> on upstream timeouts.
+              </p>
+              <p>
+                In the Python client (<strong>v0.1.3</strong>), <code class="mono">invoke()</code>
+                automatically validates <code class="mono">status_code</code> and raises typed
+                <code class="mono">RSRouteError</code> exceptions such as
+                <code class="mono">AuthenticationError</code>, <code class="mono">InvalidRequest</code>,
+                <code class="mono">InvalidAPIkey</code>, <code class="mono">RateLimitError</code>,
+                <code class="mono">TimeOutError</code>, and <code class="mono">SchemaError</code>.
               </p>
             </div>
           </details>
@@ -855,14 +902,16 @@ data = resp.<span class="tok-fn">json</span>()
             <div class="faq__body">
               <p>
                 Yes — <a href="https://www.github.com/ItzRustam/rsroute-package" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">rsroute-package</a>
-                is a thin client that wraps the gateway. It handles the master key, request
-                shaping and agentic tool loops for you.
+                (v0.1.3) wraps the gateway. It resolves the master key from <code class="mono">.env</code>,
+                shapes requests, validates HTTP status codes into typed exceptions, and runs agent tool loops.
               </p>
               <p>
-                <code class="mono">pip install rsroute</code>, then
-                <code class="mono">from rsroute.chat_models import ChatGemini</code> or
-                <code class="mono">from rsroute.agents import GeminiAgent</code>.
-                It reads the key from <code class="mono">.env</code> automatically.
+                <code class="mono">pip install rsroute</code>, then use provider classes directly
+                (<code class="mono">from rsroute import ChatGemini, ChatGPT, GPTAgent</code>) or
+                the unified factory functions
+                <code class="mono">init_chat_model(provider="...")</code> and
+                <code class="mono">init_agent_model(provider="...", tools=[...])</code>, alongside
+                prebuilt tools in <code class="mono">rsroute.tools</code>.
               </p>
               <p>
                 Every provider has a matching pair of classes:
@@ -1028,7 +1077,8 @@ data = resp.<span class="tok-fn">json</span>()
       <div class="footer-bottom">
         <span>&copy; 2026 ItzRustam (Rustam Bhadouriya) &middot; BSD-3-Clause</span>
         <div class="badge-row">
-          <span class="chip">v1-starter-version</span>
+          <span class="chip">server v1.1.0</span>
+          <span class="chip">client v0.1.3</span>
           <span class="chip">in development</span>
           <span class="chip chip--ok">&#9679; self-hosted</span>
         </div>

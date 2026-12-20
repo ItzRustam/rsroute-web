@@ -109,9 +109,8 @@
             <a href="#parameters">Server parameters</a>
             <a href="#rest">REST API</a>
             <a href="#client">rsroute client</a>
-            <a href="#wrapper">Unified wrapper</a>
             <a href="#envelope">Response envelope</a>
-            <a href="#errors">Errors</a>
+            <a href="#errors">Status codes &amp; errors</a>
           </nav>
         </div>
         <div class="guide-nav__group">
@@ -304,7 +303,7 @@
                 <tr>
                   <td><code>query</code> <span class="opt">opt</span></td>
                   <td>any</td>
-                  <td><code>"Hello"</code></td>
+                  <td><code>"Explain Space-Time Theory in 50 Words."</code></td>
                   <td>
                     Input to the model. A plain string is wrapped into a single user message;
                     a list is passed through as a message array.
@@ -334,10 +333,18 @@
                 <tr>
                   <td><code>max_tokens</code> <span class="opt">opt</span></td>
                   <td>integer</td>
-                  <td><code>2048</code></td>
+                  <td><code>4096</code></td>
                   <td>
-                    Upper bound on generated tokens. OpenRouter and OpenAI routes default to
-                    <code>4096</code> instead.
+                    Upper bound on generated tokens across all five providers.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>max_retries</code> <span class="opt">opt</span></td>
+                  <td>integer</td>
+                  <td><code>2</code></td>
+                  <td>
+                    Automated retry attempts on upstream failure across all five providers. On
+                    OpenRouter, setting <code>0</code> or less disables SDK retry backoff.
                   </td>
                 </tr>
                 <tr>
@@ -382,7 +389,7 @@
 
           <h3>OpenRouter-only fields</h3>
           <p>
-            The OpenRouter routes accept five additional fields on top of the common set.
+            The OpenRouter routes accept four additional fields on top of the common set.
           </p>
           <div class="table-scroll" style="margin-top:1rem">
             <table class="param-table">
@@ -413,12 +420,6 @@
                   <td>array&lt;string&gt; | null</td>
                   <td><code>null</code></td>
                   <td>Optional category tags for the OpenRouter dashboard.</td>
-                </tr>
-                <tr>
-                  <td><code>max_retries</code> <span class="opt">opt</span></td>
-                  <td>integer</td>
-                  <td><code>2</code></td>
-                  <td>Automatic retry attempts on upstream failure.</td>
                 </tr>
                 <tr>
                   <td><code>providers</code> <span class="opt">opt</span></td>
@@ -453,13 +454,7 @@
                   <td><code>organization_id</code> <span class="opt">opt</span></td>
                   <td>string | null</td>
                   <td><code>null</code></td>
-                  <td>OpenAI org ID. Automatically loaded from <code>.env</code> via <code>get_org_id()</code> when <code>null</code>.</td>
-                </tr>
-                <tr>
-                  <td><code>org_id</code> <span class="opt">opt</span></td>
-                  <td>string | null</td>
-                  <td><code>null</code></td>
-                  <td>Alias for <code>organization_id</code>.</td>
+                  <td>OpenAI org ID. When <code>null</code>, <code>get_org_id()</code> scans <code>.env</code> for <code>org_id</code>, <code>organization_id</code>, or <code>openai_org_id</code> (case-insensitive).</td>
                 </tr>
                 <tr>
                   <td><code>use_response_api</code> <span class="opt">opt</span></td>
@@ -471,13 +466,7 @@
                   <td><code>timeout</code> <span class="opt">opt</span></td>
                   <td>integer</td>
                   <td><code>60</code></td>
-                  <td>Network request timeout in seconds (120s for agent route).</td>
-                </tr>
-                <tr>
-                  <td><code>max_retries</code> <span class="opt">opt</span></td>
-                  <td>integer</td>
-                  <td><code>2</code></td>
-                  <td>Automatic retry attempts on failure.</td>
+                  <td>Network request timeout in seconds (Python <code>GPTAgent</code> defaults to 120s).</td>
                 </tr>
               </tbody>
             </table>
@@ -502,37 +491,37 @@
                 <tr>
                   <td><code>GOOGLE_API_KEY</code></td>
                   <td><span class="req">for gemini</span></td>
-                  <td>Missing key returns <code>error: "No Google API Key Found, try to edit `.env`"</code>.</td>
+                  <td>Missing key returns HTTP <code>503</code> with <code>error: "No Google API Key Found, try to edit `.env`"</code>.</td>
                 </tr>
                 <tr>
                   <td><code>MISTRAL_API_KEY</code></td>
                   <td><span class="req">for mistral</span></td>
-                  <td>Missing key returns <code>error: "No MistralAI API Key Found, try to edit `.env`"</code>.</td>
+                  <td>Missing key returns HTTP <code>503</code> with <code>error: "No MistralAI API Key Found, try to edit `.env`"</code>.</td>
                 </tr>
                 <tr>
                   <td><code>GROQ_API_KEY</code></td>
                   <td><span class="req">for groq</span></td>
-                  <td>Missing key returns <code>error: "No Groq API Key Found, try to edit `.env`"</code>.</td>
+                  <td>Missing key returns HTTP <code>503</code> with <code>error: "No Groq API Key Found, try to edit `.env`"</code>.</td>
                 </tr>
                 <tr>
                   <td><code>OPENROUTER_API_KEY</code></td>
                   <td><span class="req">for openrouter</span></td>
-                  <td>Missing key returns <code>error: "No OpenRouter API Key Found, try to edit `.env`"</code>.</td>
+                  <td>Missing key returns HTTP <code>503</code> with <code>error: "No OpenRouter API Key Found, try to edit `.env`"</code>.</td>
                 </tr>
                 <tr>
                   <td><code>OPENAI_API_KEY</code></td>
                   <td><span class="req">for openai</span></td>
-                  <td>Missing key returns <code>error: "No OpenAI API Key Found, try to edit `.env`"</code>.</td>
+                  <td>Missing key returns HTTP <code>503</code> with <code>error: "No OpenAI API Key Found, try to edit `.env`"</code>.</td>
                 </tr>
                 <tr>
                   <td><code>OPENAI_ORG_ID</code></td>
                   <td><span class="req">for openai</span></td>
-                  <td>Auto-detected via <code>get_org_id()</code>. Missing returns <code>error: "No OpenAI Organization ID Found, try to edit `.env`"</code>.</td>
+                  <td>Auto-detected via <code>get_org_id()</code>. Missing returns HTTP <code>400</code> with <code>error: "No OpenAI Organization ID Found, try to edit `.env`"</code>.</td>
                 </tr>
                 <tr>
                   <td><code>RSRoute_MASTER_KEY</code></td>
                   <td><span class="req">if auth on</span></td>
-                  <td>Must start with <code>RSRoute_</code> and be at least 14 characters.</td>
+                  <td>Must start with <code>RSRoute_</code> and be at least 14 characters. Server misconfiguration returns HTTP <code>500</code>.</td>
                 </tr>
                 <tr>
                   <td><code>ENABLE_AUTH</code></td>
@@ -590,16 +579,16 @@ resp = requests.<span class="tok-fn">post</span>(
         <span class="tok-str">"master_key"</span>: <span class="tok-str">"RSRoute_my_key"</span>,
         <span class="tok-str">"model"</span>: <span class="tok-str">"gemini-3.5-flash-lite"</span>,
         <span class="tok-str">"temperature"</span>: <span class="tok-num">0.7</span>,
-        <span class="tok-str">"max_tokens"</span>: <span class="tok-num">2048</span>,
+        <span class="tok-str">"max_tokens"</span>: <span class="tok-num">4096</span>,
     },
     timeout=<span class="tok-num">60</span>,
 )
 
 data = resp.<span class="tok-fn">json</span>()
 
-<span class="tok-com"># Errors arrive in-band with HTTP 200 — check the body.</span>
-<span class="tok-key">if</span> data[<span class="tok-str">"error"</span>] != <span class="tok-str">"No Error Found"</span>:
-    <span class="tok-key">raise</span> <span class="tok-fn">RuntimeError</span>(data[<span class="tok-str">"error"</span>])
+<span class="tok-com"># HTTP status code and JSON status_code match on errors.</span>
+<span class="tok-key">if</span> resp.status_code != <span class="tok-num">200</span>:
+    <span class="tok-key">raise</span> <span class="tok-fn">RuntimeError</span>(<span class="tok-str">f"{resp.status_code}: {data.get('error')}"</span>)
 
 <span class="tok-fn">print</span>(data[<span class="tok-str">"content"</span>])</code></pre>
             </div>
@@ -613,15 +602,15 @@ data = resp.<span class="tok-fn">json</span>()
     master_key: <span class="tok-str">"RSRoute_my_key"</span>,
     model: <span class="tok-str">"gemini-3.5-flash-lite"</span>,
     temperature: <span class="tok-num">0.7</span>,
-    max_tokens: <span class="tok-num">2048</span>,
+    max_tokens: <span class="tok-num">4096</span>,
   }),
 });
 
 <span class="tok-key">const</span> data = <span class="tok-key">await</span> resp.<span class="tok-fn">json</span>();
 
-<span class="tok-com">// Errors arrive in-band with HTTP 200 — check the body.</span>
-<span class="tok-key">if</span> (data.error !== <span class="tok-str">"No Error Found"</span>) {
-  <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(data.error);
+<span class="tok-com">// HTTP status code and JSON status_code match on errors.</span>
+<span class="tok-key">if</span> (!resp.ok) {
+  <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(`${resp.status}: ${data.error}`);
 }
 
 console.<span class="tok-fn">log</span>(data.content);</code></pre>
@@ -635,7 +624,7 @@ console.<span class="tok-fn">log</span>(data.content);</code></pre>
     "master_key": "RSRoute_my_key",
     "model": "gemini-3.5-flash-lite",
     "temperature": 0.7,
-    "max_tokens": 2048
+    "max_tokens": 4096
   }'</span></code></pre>
             </div>
           </div>
@@ -671,18 +660,19 @@ curl http://localhost:8000/v1/openai/parameters</code></pre>
             <h2>rsroute client</h2>
           </div>
           <p>
-            <code class="mono">rsroute</code> is a thin Python package that wraps the HTTP routes.
-            It resolves the master key from <code class="mono">.env</code>, shapes the request, and
-            runs the agentic tool loop for you.
+            <code class="mono">rsroute</code> (v0.1.3) wraps the HTTP routes. It resolves the master key
+            from <code class="mono">.env</code>, shapes requests, validates response
+            <code class="mono">status_code</code> values into typed exceptions, provides unified
+            factory wrappers and prebuilt tools, and runs the agentic tool loop for you.
           </p>
           <div class="code-wrap">
 <pre><code>pip install rsroute</code></pre>
           </div>
-          <p class="code-caption">Requires Python 3.14+.</p>
+          <p class="code-caption">Requires Python 3.10+.</p>
 
           <h3>Chat model</h3>
           <div class="code-wrap">
-<pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGemini
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> ChatGemini
 
 gemini = ChatGemini(
     model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
@@ -694,9 +684,34 @@ result = gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
           </div>
 
+          <h3>Unified wrappers</h3>
+          <p>
+            Use <code class="mono">init_chat_model</code> and <code class="mono">init_agent_model</code>
+            to switch providers dynamically with one call. Unsupported provider-specific keyword
+            arguments are automatically filtered out.
+          </p>
+          <div class="code-wrap">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model, init_agent_model
+<span class="tok-key">from</span> rsroute.tools <span class="tok-key">import</span> web_search, search_wikipedia
+
+llm = <span class="tok-fn">init_chat_model</span>(provider=<span class="tok-str">"openai"</span>, model=<span class="tok-str">"gpt-6-luna"</span>)
+agent = <span class="tok-fn">init_agent_model</span>(provider=<span class="tok-str">"gemini"</span>, tools=[web_search, search_wikipedia])</code></pre>
+          </div>
+
+          <h3>Prebuilt tools</h3>
+          <p>
+            <code class="mono">rsroute.tools</code> ships seven ready-to-bind LangChain
+            <code class="mono">StructuredTool</code>s: <code class="mono">web_search</code>,
+            <code class="mono">search_wikipedia</code>, <code class="mono">run_command</code>,
+            <code class="mono">run_python_code</code>, <code class="mono">run_python_file</code>,
+            <code class="mono">check_server_online</code>, and <code class="mono">get_providers_params</code>.
+            See the <a class="inline-link" href="agent/index.html#prebuilt-tools">agent tools guide</a>.
+          </p>
+
           <h3>Agent</h3>
           <div class="code-wrap">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GeminiAgent
+<span class="tok-key">from</span> rsroute.tools <span class="tok-key">import</span> web_search
 
 gemini_agent = GeminiAgent(
     tools=[web_search],       <span class="tok-com"># LangChain StructuredTool list</span>
@@ -723,164 +738,6 @@ result = gemini_agent.<span class="tok-fn">invoke</span>(query=<span class="tok-
             <a class="inline-link" href="chat_model/index.html">chat model guide</a> and
             <a class="inline-link" href="agent/index.html">agent guide</a>.
           </p>
-          <p>
-            Prefer a single entry point? <code class="mono">init_chat_model()</code> and
-            <code class="mono">init_agent_model()</code> pick the class from a provider string —
-            see <a class="inline-link" href="#wrapper">Unified wrapper</a>.
-          </p>
-        </section>
-
-        <!-- ---------- Unified wrapper ---------- -->
-        <section id="wrapper">
-          <div class="guide-section-head">
-            <span class="eyebrow">One entry point</span>
-            <h2>Unified wrapper</h2>
-          </div>
-          <p>
-            Instead of importing a class per provider, you can call
-            <code class="mono">init_chat_model()</code> or <code class="mono">init_agent_model()</code>
-            with a <code class="mono">provider</code> string. Both live in
-            <code class="mono">rsroute.wrapper</code> and are re-exported from the package root, so
-            <code class="mono">from rsroute import init_chat_model</code> works too.
-          </p>
-          <div class="code-wrap">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model, init_agent_model
-
-model = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"gemini"</span>,
-    model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
-    temperature=<span class="tok-num">0.4</span>,
-)
-<span class="tok-fn">print</span>(<span class="tok-fn">type</span>(model).__name__)   <span class="tok-com"># ChatGemini</span>
-
-agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"groq"</span>,
-    tools=[web_search],
-    max_tool_calls=<span class="tok-num">6</span>,
-)
-<span class="tok-fn">print</span>(<span class="tok-fn">type</span>(agent).__name__)   <span class="tok-com"># GroqAgent</span></code></pre>
-          </div>
-          <p>
-            The wrapper returns a normal provider instance — everything in the
-            <a class="inline-link" href="chat_model/index.html">chat model</a> and
-            <a class="inline-link" href="agent/index.html">agent</a> guides applies unchanged.
-          </p>
-
-          <h3>Accepted providers</h3>
-          <p>
-            <code class="mono">provider</code> is trimmed and lower-cased, so
-            <code class="mono">"  GeMiNi "</code> resolves to Gemini. Anything else raises
-            <code class="mono">ValueError</code> listing the valid keys.
-          </p>
-          <div class="table-scroll" style="margin-top:1.25rem">
-            <table class="param-table">
-              <caption class="sr-only">Wrapper provider keys and returned classes</caption>
-              <thead>
-                <tr>
-                  <th scope="col">provider</th>
-                  <th scope="col">init_chat_model</th>
-                  <th scope="col">init_agent_model</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>gemini</code></td>
-                  <td><code>ChatGemini</code></td>
-                  <td><code>GeminiAgent</code></td>
-                </tr>
-                <tr>
-                  <td><code>openai</code></td>
-                  <td><code>ChatGPT</code></td>
-                  <td><code>ChatGPTAgent</code></td>
-                </tr>
-                <tr>
-                  <td><code>mistral</code></td>
-                  <td><code>ChatMistral</code></td>
-                  <td><code>MistralAgent</code></td>
-                </tr>
-                <tr>
-                  <td><code>openrouter</code></td>
-                  <td><code>ChatOpenRouter</code></td>
-                  <td><code>ChatOpenRouterAgent</code></td>
-                </tr>
-                <tr>
-                  <td><code>groq</code></td>
-                  <td><code>ChatGroq</code></td>
-                  <td><code>GroqAgent</code></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="callout callout--warn">
-            <span class="callout__title">Pass the bare provider name to the agent wrapper</span>
-            <p>
-              <code>init_agent_model</code> appends <code>_agent</code> itself. Passing
-              <code>provider="gemini_agent"</code> looks up <code>gemini_agent_agent</code> and
-              fails — even though the error message lists the <code>*_agent</code> keys.
-            </p>
-          </div>
-
-          <h3>Shared arguments</h3>
-          <p>
-            Both functions accept the common constructor arguments and forward them to the
-            provider class: <code class="mono">model</code>, <code class="mono">timeout</code>,
-            <code class="mono">master_key</code>, <code class="mono">max_tokens</code>,
-            <code class="mono">system_prompt</code>, <code class="mono">temperature</code>,
-            <code class="mono">end_point</code> and <code class="mono">rsroute_url</code>.
-            <code class="mono">init_agent_model</code> adds <code class="mono">tools</code> and
-            <code class="mono">max_tool_calls</code>.
-          </p>
-          <p>
-            Any other keyword is treated as provider-specific. The wrapper inspects the target
-            class signature and forwards only the names that class actually declares — so
-            <code class="mono">thinking_level</code> reaches Gemini, <code class="mono">app_title</code>
-            reaches OpenRouter, and a parameter the provider does not support is dropped silently
-            rather than raising <code class="mono">TypeError</code>.
-          </p>
-          <div class="code-wrap">
-<pre><code><span class="tok-com"># thinking_level is kept for Gemini…</span>
-gemini = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"gemini"</span>,
-    thinking_level=<span class="tok-str">"high"</span>,
-    thinking_budget=<span class="tok-num">2048</span>,
-)
-
-<span class="tok-com"># …and silently ignored for Groq.</span>
-groq = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"groq"</span>,
-    thinking_level=<span class="tok-str">"high"</span>,
-)</code></pre>
-          </div>
-
-          <h3>Differences from the direct classes</h3>
-          <ul>
-            <li>
-              <strong><code class="mono">temperature</code> defaults to <code class="mono">0.7</code></strong>
-              in the wrapper, so it is always sent. Pass <code class="mono">temperature=None</code>
-              to omit it and let the server decide.
-            </li>
-            <li>
-              <strong><code class="mono">max_token</code> is accepted as an alias</strong> for
-              <code class="mono">max_tokens</code> and normalised before the request is built.
-            </li>
-            <li>
-              <strong>Every <code class="mono">None</code> value is dropped</strong> before the
-              provider class is constructed, so unset fields never reach the request body.
-            </li>
-            <li>
-              <strong><code class="mono">max_tool_calling</code> is not the loop cap.</strong>
-              The wrapper forwards it to the request body (the server ignores it); the client-side
-              limit is still <code class="mono">max_tool_calls</code>, default <code class="mono">10</code>.
-            </li>
-          </ul>
-          <div class="callout">
-            <span class="callout__title">Agent tools are still required</span>
-            <p>
-              <code>init_agent_model</code> does not relax the agent rules: a missing or empty
-              <code>tools</code> list raises <code>ValueError</code>, and every item must be a
-              LangChain <code>StructuredTool</code>.
-            </p>
-          </div>
         </section>
 
         <!-- ---------- Envelope ---------- -->
@@ -890,11 +747,13 @@ groq = <span class="tok-fn">init_chat_model</span>(
             <h2>Response envelope</h2>
           </div>
           <p>
-            Every successful response has the same keys, regardless of provider. Agent routes add
+            Every template response shares the same keys, regardless of provider, including
+            <code class="mono">status_code</code> matching the HTTP status code. Agent routes add
             <code class="mono">tool_calls</code>.
           </p>
           <div class="code-wrap">
 <pre><code>{
+  <span class="tok-key">"status_code"</span>: <span class="tok-num">200</span>,
   <span class="tok-key">"content"</span>: <span class="tok-str">"Here is the summary…"</span>,
   <span class="tok-key">"query"</span>: [<span class="tok-str">"Summarise this document"</span>],
   <span class="tok-key">"error"</span>: <span class="tok-str">"No Error Found"</span>,
@@ -918,26 +777,111 @@ groq = <span class="tok-fn">init_chat_model</span>(
         <!-- ---------- Errors ---------- -->
         <section id="errors">
           <div class="guide-section-head">
-            <span class="eyebrow">Failure modes</span>
-            <h2>Errors</h2>
+            <span class="eyebrow">Status codes &amp; exceptions</span>
+            <h2>Status codes &amp; errors</h2>
           </div>
           <p>
-            RSRoute reports failures in-band. Auth failures, missing provider keys and provider
-            exceptions all return <strong>HTTP 200</strong> with <code class="mono">error</code>
-            populated and <code class="mono">login: false</code>.
+            Starting in <strong>v1.1.0</strong>, RSRoute returns proper HTTP status codes that match
+            the <code class="mono">status_code</code> field inside the JSON envelope (except FastAPI
+            automatic <code class="mono">422</code> validation errors, which return
+            <code class="mono">{"detail": [...]}</code>).
           </p>
-          <ul>
-            <li><strong>Authentication Failed</strong> — <code class="mono">master_key</code> missing, malformed or wrong.</li>
-            <li><strong>Invalid Request</strong> — provider key missing from <code class="mono">.env</code>, or the model failed to initialise.</li>
-            <li><strong>Request Error</strong> — the provider call itself raised.</li>
-          </ul>
-          <div class="callout callout--warn">
-            <span class="callout__title">Check the body, not the status</span>
-            <p>
-              A <code>200</code> does not mean success. Always compare
-              <code>error</code> against <code>"No Error Found"</code> before using
-              <code>content</code>.
-            </p>
+          <div class="table-scroll" style="margin-top:1.25rem">
+            <table class="param-table">
+              <caption class="sr-only">RSRoute HTTP status codes and Python client exceptions</caption>
+              <thead>
+                <tr>
+                  <th scope="col">HTTP Status</th>
+                  <th scope="col">Python Exception</th>
+                  <th scope="col">Meaning &amp; Trigger</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>200 OK</code></td>
+                  <td>— (returns dict)</td>
+                  <td>Request succeeded (<code class="mono">GET /</code>, <code class="mono">GET /parameters</code>, valid <code class="mono">/chat</code> &amp; <code class="mono">/agent</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>400 Bad Request</code></td>
+                  <td><code>InvalidRequest</code></td>
+                  <td>Invalid query (<code class="mono">None</code>), bad <code class="mono">tools_info</code>, invalid model init params, or missing OpenAI <code class="mono">organization_id</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>401 Unauthorized</code></td>
+                  <td><code>AuthenticationError</code></td>
+                  <td>Client <code class="mono">master_key</code> missing, empty, does not start with <code class="mono">RSRoute_</code>, or does not match <code class="mono">RSRoute_MASTER_KEY</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>422 Unprocessable</code></td>
+                  <td><code>SchemaError</code></td>
+                  <td>FastAPI type/schema validation error (e.g. string passed for <code class="mono">temperature</code>), or response JSON missing <code class="mono">status_code</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>429 Too Many Requests</code></td>
+                  <td><code>RateLimitError</code></td>
+                  <td>Upstream LLM provider throttled the request or quota exceeded.</td>
+                </tr>
+                <tr>
+                  <td><code>500 Internal Error</code></td>
+                  <td><code>RSRouteError</code></td>
+                  <td>Server <code class="mono">.env</code> misconfiguration (e.g. missing/invalid <code class="mono">RSRoute_MASTER_KEY</code>) or unhandled internal crash.</td>
+                </tr>
+                <tr>
+                  <td><code>502 Bad Gateway</code></td>
+                  <td><code>UnknownError</code></td>
+                  <td>Upstream provider failure (invalid upstream provider key, provider 5xx, <code class="mono">ConnectError</code>, generation error).</td>
+                </tr>
+                <tr>
+                  <td><code>503 Unavailable</code></td>
+                  <td><code>InvalidAPIkey</code></td>
+                  <td>Required provider API key (<code class="mono">GOOGLE_API_KEY</code>, <code class="mono">OPENAI_API_KEY</code>, etc.) is missing in server <code class="mono">.env</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>504 Gateway Timeout</code></td>
+                  <td><code>TimeOutError</code></td>
+                  <td>Upstream LLM provider took too long to respond (<code class="mono">Timeout</code>, <code class="mono">ReadTimeout</code>, <code class="mono">APITimeoutError</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Handling exceptions in Python</h3>
+          <p>
+            In <code class="mono">rsroute</code> v0.1.3, <code class="mono">invoke()</code> runs
+            <code class="mono">verify_status()</code> automatically and raises typed subclasses of
+            <code class="mono">RSRouteError</code> from <code class="mono">rsroute.error</code>.
+            Unmapped non-200 status codes (such as <code class="mono">502</code>) raise
+            <code class="mono">UnknownError</code>; connection/transport errors raise
+            <code class="mono">RuntimeError</code>.
+          </p>
+          <div class="code-wrap">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> ChatGemini
+<span class="tok-key">from</span> rsroute.error <span class="tok-key">import</span> (
+    AuthenticationError,
+    InvalidAPIkey,
+    InvalidRequest,
+    RateLimitError,
+    RSRouteError,
+    SchemaError,
+    TimeOutError,
+)
+
+client = ChatGemini(model=<span class="tok-str">"gemini-3.5-flash-lite"</span>)
+
+<span class="tok-key">try</span>:
+    result = client.<span class="tok-fn">invoke</span>(<span class="tok-str">"Explain HTTP 503 vs 502"</span>)
+    <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
+<span class="tok-key">except</span> AuthenticationError:
+    <span class="tok-fn">print</span>(<span class="tok-str">"Check your RSRoute master_key (401)"</span>)
+<span class="tok-key">except</span> InvalidAPIkey:
+    <span class="tok-fn">print</span>(<span class="tok-str">"Server is missing GOOGLE_API_KEY in .env (503)"</span>)
+<span class="tok-key">except</span> RateLimitError:
+    <span class="tok-fn">print</span>(<span class="tok-str">"Upstream provider rate limit hit (429)"</span>)
+<span class="tok-key">except</span> TimeOutError:
+    <span class="tok-fn">print</span>(<span class="tok-str">"Upstream provider timed out (504)"</span>)
+<span class="tok-key">except</span> (InvalidRequest, SchemaError, RSRouteError) <span class="tok-key">as</span> exc:
+    <span class="tok-fn">print</span>(<span class="tok-str">f"RSRoute error ({exc.status_code}): {exc}"</span>)</code></pre>
           </div>
         </section>
 
@@ -1006,7 +950,8 @@ groq = <span class="tok-fn">init_chat_model</span>(
       <div class="footer-bottom">
         <span>&copy; 2026 ItzRustam (Rustam Bhadouriya) &middot; BSD-3-Clause</span>
         <div class="badge-row">
-          <span class="chip">v1-starter-version</span>
+          <span class="chip">server v1.1.0</span>
+          <span class="chip">client v0.1.3</span>
           <span class="chip">in development</span>
           <span class="chip chip--ok">&#9679; self-hosted</span>
         </div>

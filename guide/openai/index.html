@@ -254,13 +254,7 @@
                   <td><code>organization_id</code> <span class="opt">opt</span></td>
                   <td>string | null</td>
                   <td><code>null</code></td>
-                  <td>OpenAI org ID. Automatically detected from <code>.env</code> when <code>null</code>.</td>
-                </tr>
-                <tr>
-                  <td><code>org_id</code> <span class="opt">opt</span></td>
-                  <td>string | null</td>
-                  <td><code>null</code></td>
-                  <td>Alias for <code>organization_id</code>.</td>
+                  <td>OpenAI org ID. Automatically detected from <code>.env</code> via <code>get_org_id()</code> when <code>null</code>.</td>
                 </tr>
                 <tr>
                   <td><code>use_response_api</code> <span class="opt">opt</span></td>
@@ -298,9 +292,9 @@
           </div>
           <p>
             OpenAI requires an organization identifier. When <code class="mono">organization_id</code>
-            (or alias <code class="mono">org_id</code>) is not explicitly passed in the request body,
-            RSRoute calls <code class="mono">get_org_id()</code> to automatically locate the key from
-            your server's <code class="mono">.env</code> file.
+            is not explicitly passed in the request body, RSRoute calls
+            <code class="mono">get_org_id()</code> to automatically locate the key from your
+            <code class="mono">.env</code> file (both client-side and server-side).
           </p>
           <p>
             The scanner checks for any of the following variable names:
@@ -312,7 +306,8 @@
             <span class="callout__title">Missing Organization ID</span>
             <p>
               If no organization ID is found in the request or <code>.env</code>, the gateway returns
-              HTTP 200 with <code>content: "Invalid Request"</code> and
+              <strong>HTTP 400</strong> (<code class="mono">status_code: 400</code>) with
+              <code>content: "Invalid Request"</code> and
               <code>error: "No OpenAI Organization ID Found, try to edit `.env`"</code>.
             </p>
           </div>
@@ -369,8 +364,8 @@ resp = requests.<span class="tok-fn">post</span>(
 )
 
 data = resp.<span class="tok-fn">json</span>()
-<span class="tok-key">if</span> data[<span class="tok-str">"error"</span>] != <span class="tok-str">"No Error Found"</span>:
-    <span class="tok-key">raise</span> <span class="tok-fn">RuntimeError</span>(data[<span class="tok-str">"error"</span>])
+<span class="tok-key">if</span> resp.status_code != <span class="tok-num">200</span>:
+    <span class="tok-key">raise</span> <span class="tok-fn">RuntimeError</span>(<span class="tok-str">f"{resp.status_code}: {data.get('error')}"</span>)
 
 <span class="tok-fn">print</span>(data[<span class="tok-str">"content"</span>])</code></pre>
             </div>
@@ -390,8 +385,8 @@ data = resp.<span class="tok-fn">json</span>()
 });
 
 <span class="tok-key">const</span> data = <span class="tok-key">await</span> resp.<span class="tok-fn">json</span>();
-<span class="tok-key">if</span> (data.error !== <span class="tok-str">"No Error Found"</span>) {
-  <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(data.error);
+<span class="tok-key">if</span> (!resp.ok) {
+  <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(`${resp.status}: ${data.error}`);
 }
 
 console.<span class="tok-fn">log</span>(data.content);</code></pre>
@@ -443,11 +438,6 @@ console.<span class="tok-fn">log</span>(data.content);</code></pre>
             <code class="mono">ChatGPTAgent</code>).
           </p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="OpenAI chat model entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-o-cls" id="tab-o-cls" type="button">ChatGPT</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-o-init" id="tab-o-init" type="button">init_chat_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-o-cls" role="tabpanel" aria-labelledby="tab-o-cls">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGPT
 
 client = ChatGPT(
@@ -460,22 +450,6 @@ client = ChatGPT(
 
 result = client.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Explain quantum entanglement."</span>)
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
-            </div>
-            <div class="code-panel" id="panel-o-init" role="tabpanel" aria-labelledby="tab-o-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
-
-client = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"openai"</span>,
-    model=<span class="tok-str">"gpt-6-luna"</span>,
-    temperature=<span class="tok-num">0.7</span>,
-    max_tokens=<span class="tok-num">4096</span>,
-    timeout=<span class="tok-num">60</span>,
-    organization_id=<span class="tok-str">"org-xxxxxxxx"</span>,  <span class="tok-com"># or leave None for auto-detect</span>
-)
-
-result = client.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Explain quantum entanglement."</span>)
-<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
-            </div>
           </div>
           <p class="code-caption">
             <code class="mono">ChatOpenAI</code> is an alias for <code class="mono">ChatGPT</code>.
@@ -483,11 +457,6 @@ result = client.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"
 
           <h3>Agent Mode (Tool Use)</h3>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="OpenAI agent entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-o-ag-cls" id="tab-o-ag-cls" type="button">GPTAgent</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-o-ag-init" id="tab-o-ag-init" type="button">init_agent_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-o-ag-cls" role="tabpanel" aria-labelledby="tab-o-ag-cls">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GPTAgent
 <span class="tok-key">from</span> langchain_core.tools <span class="tok-key">import</span> tool
 
@@ -505,27 +474,6 @@ agent = GPTAgent(
 result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is 123 * 456?"</span>)
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
 <span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
-            </div>
-            <div class="code-panel" id="panel-o-ag-init" role="tabpanel" aria-labelledby="tab-o-ag-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
-<span class="tok-key">from</span> langchain_core.tools <span class="tok-key">import</span> tool
-
-@tool
-<span class="tok-key">def</span> <span class="tok-fn">calculator</span>(expression: <span class="tok-key">str</span>) -&gt; <span class="tok-key">str</span>:
-    <span class="tok-str">"""Evaluate a math expression."""</span>
-    <span class="tok-key">return</span> <span class="tok-fn">str</span>(<span class="tok-fn">eval</span>(expression))
-
-agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"openai"</span>,
-    tools=[calculator],
-    model=<span class="tok-str">"gpt-6-luna"</span>,
-    max_tool_calls=<span class="tok-num">10</span>,
-)
-
-result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is 123 * 456?"</span>)
-<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
-<span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
-            </div>
           </div>
           <p class="code-caption">
             <code class="mono">OpenAIAgent</code> and <code class="mono">ChatGPTAgent</code> are aliases for
@@ -551,12 +499,14 @@ result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"W
             <li>
               Missing <code class="mono">OPENAI_API_KEY</code> returns
               <code class="mono">error: "No OpenAI API Key Found, try to edit `.env`"</code>
-              with HTTP 200.
+              with <strong>HTTP 503</strong> (<code class="mono">status_code: 503</code>), raising
+              <code class="mono">InvalidAPIkey</code> in the Python client.
             </li>
             <li>
               Missing Organization ID returns
               <code class="mono">error: "No OpenAI Organization ID Found, try to edit `.env`"</code>
-              with HTTP 200.
+              with <strong>HTTP 400</strong> (<code class="mono">status_code: 400</code>), raising
+              <code class="mono">InvalidRequest</code> in the Python client.
             </li>
             <li>
               <code class="mono">top_p</code> is not supported and excluded from parameters.
@@ -634,7 +584,8 @@ result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"W
       <div class="footer-bottom">
         <span>&copy; 2026 ItzRustam (Rustam Bhadouriya) &middot; BSD-3-Clause</span>
         <div class="badge-row">
-          <span class="chip">v1-starter-version</span>
+          <span class="chip">server v1.1.0</span>
+          <span class="chip">client v0.1.3</span>
           <span class="chip">in development</span>
           <span class="chip chip--ok">&#9679; self-hosted</span>
         </div>
