@@ -43,13 +43,13 @@ no includes, no build step.
 
 | Page | Path | Contents |
 | :--- | :--- | :--- |
-| Hub | `guide/index.html` | What RSRoute is, provider cards, all server parameters, REST examples (Python / JS / cURL), client usage, unified wrapper, envelope, errors |
-| Chat models | `guide/chat_model/index.html` | Constructor arguments, per-provider differences, `init_chat_model`, message shaping, return value |
-| Agents | `guide/agent/index.html` | Tool loop mechanics, `tools_info` schema, `max_tool_calls`, `init_agent_model`, error cases |
-| Gemini | `guide/gemini/index.html` | `/v1/gemini` routes, `thinking_level` / `thinking_budget` |
-| MistralAI | `guide/mistral/index.html` | `/v1/mistral` routes, standard parameter set |
-| Groq | `guide/groq/index.html` | `/v1/groq` routes, why `top_p` is unsupported |
-| OpenRouter | `guide/openrouter/index.html` | `/v1/openrouter` routes, `providers`, app attribution, retries |
+| Hub | `guide/index.html` | What RSRoute is, provider cards, all server parameters, REST examples (Python / JS / cURL), client wrappers & tools, envelope, HTTP status codes & exceptions |
+| Chat models | `guide/chat_model/index.html` | Constructor arguments, `init_chat_model` wrapper, per-provider differences, message shaping, return value & exceptions |
+| Agents | `guide/agent/index.html` | Tool loop mechanics, `tools_info` schema, `rsroute.tools`, `init_agent_model`, `max_tool_calls`, error cases |
+| Gemini | `guide/gemini/index.html` | `/v1/gemini` routes, `thinking_level` / `thinking_budget`, `max_retries` |
+| MistralAI | `guide/mistral/index.html` | `/v1/mistral` routes, standard parameter set, `max_retries` |
+| Groq | `guide/groq/index.html` | `/v1/groq` routes, `max_retries`, why `top_p` is unsupported |
+| OpenRouter | `guide/openrouter/index.html` | `/v1/openrouter` routes, `providers`, app attribution, `max_retries <= 0` retry disable |
 | OpenAI | `guide/openai/index.html` | `/v1/openai` routes, `gpt-6-luna` default, org ID auto-detection, `use_response_api` |
 
 All internal links are relative (`../index.html`, `../gemini/index.html`), so the guide
@@ -157,7 +157,9 @@ Everything lives in `index.html`. Sections are marked with comment banners:
 ```
 
 The quickstart documents the [`rsroute` Python client](https://www.github.com/ItzRustam/rsroute-package)
-(`pip install rsroute`) as the primary path, with the raw REST API as an alternative tab.
+(`pip install rsroute`, Python 3.10+, v0.1.3) including direct classes, `init_chat_model` /
+`init_agent_model` wrappers, `rsroute.tools`, and status-code exception handling, with the raw
+REST API as an alternative tab.
 
 ### Provider coverage
 
@@ -182,12 +184,6 @@ When a new provider is added to the server, update:
   `guide/`. The main page links to it instead.
 - Each guide page follows the same section order: *What it is → Routes → Server
   parameters → REST example → rsroute client → Notes*.
-- The `rsroute` client is documented twice: the per-class API (`ChatGemini`,
-  `GeminiAgent`, …) and the unified `init_chat_model` / `init_agent_model`
-  wrapper. Keep both in sync with `rsroute-package/rsroute/wrapper.py`.
-- Every client code block is a **two-tab pair**: the provider class on the left,
-  the matching `init_*` call on the right. This applies to the quickstart, the
-  chat model and agent deep dives, and each provider page's `#client` section.
 - REST examples always ship as **Python / JavaScript / cURL** tabs.
 - Provider pages must state the default model, the required env var, and any
   parameter the route does *not* support.
@@ -204,5 +200,4 @@ sticky header degrades to a solid background where unsupported.
 
 `guide.js` uses `navigator.clipboard` for the copy buttons, with an
 `execCommand("copy")` fallback for non-secure contexts such as `file://` or plain
-HTTP on a LAN address. In tabbed blocks the button copies the visible panel and
-positions itself below the tab bar.
+HTTP on a LAN address.

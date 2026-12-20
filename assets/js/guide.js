@@ -54,13 +54,8 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   document.querySelectorAll(".guide-content .code-wrap").forEach(function (wrap) {
-    if (!wrap.querySelector("pre")) return;
-
-    // Tabbed blocks hold one <pre> per panel — copy the visible one.
-    var activePre = function () {
-      var panel = wrap.querySelector(".code-panel.is-active");
-      return (panel && panel.querySelector("pre")) || wrap.querySelector("pre");
-    };
+    var pre = wrap.querySelector("pre");
+    if (!pre) return;
 
     var btn = document.createElement("button");
     btn.type = "button";
@@ -69,7 +64,7 @@
     btn.setAttribute("aria-label", "Copy code to clipboard");
 
     btn.addEventListener("click", function () {
-      var text = activePre().innerText;
+      var text = pre.innerText;
 
       var done = function (ok) {
         btn.textContent = ok ? "Copied" : "Failed";
@@ -112,16 +107,6 @@
     });
 
     wrap.appendChild(btn);
-
-    // Keep the button clear of the tab bar, whose height varies with the font size.
-    var tabs = wrap.querySelector(".code-tabs");
-    if (tabs) {
-      var place = function () {
-        btn.style.top = tabs.offsetHeight + 8 + "px";
-      };
-      place();
-      window.addEventListener("resize", place);
-    }
   });
 
   /* ------------------------------------------------------------------ */

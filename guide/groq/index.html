@@ -197,7 +197,7 @@
                 <tr>
                   <td><code>query</code> <span class="opt">opt</span></td>
                   <td>any</td>
-                  <td><code>"Hello"</code></td>
+                  <td><code>"Explain Space-Time Theory in 50 Words."</code></td>
                   <td>String is wrapped into a user message; a list is passed through.</td>
                 </tr>
                 <tr>
@@ -221,8 +221,14 @@
                 <tr>
                   <td><code>max_tokens</code> <span class="opt">opt</span></td>
                   <td>integer</td>
-                  <td><code>2048</code></td>
+                  <td><code>4096</code></td>
                   <td>Upper bound on generated tokens.</td>
+                </tr>
+                <tr>
+                  <td><code>max_retries</code> <span class="opt">opt</span></td>
+                  <td>integer</td>
+                  <td><code>2</code></td>
+                  <td>Maximum automated retry attempts on request failure.</td>
                 </tr>
                 <tr>
                   <td><code>end_point</code> <span class="opt">opt</span></td>
@@ -276,14 +282,14 @@ resp = requests.<span class="tok-fn">post</span>(
         <span class="tok-str">"master_key"</span>: <span class="tok-str">"RSRoute_my_key"</span>,
         <span class="tok-str">"model"</span>: <span class="tok-str">"openai/gpt-oss-120b"</span>,
         <span class="tok-str">"temperature"</span>: <span class="tok-num">0.7</span>,
-        <span class="tok-str">"max_tokens"</span>: <span class="tok-num">2048</span>,
+        <span class="tok-str">"max_tokens"</span>: <span class="tok-num">4096</span>,
     },
     timeout=<span class="tok-num">60</span>,
 )
 
 data = resp.<span class="tok-fn">json</span>()
-<span class="tok-key">if</span> data[<span class="tok-str">"error"</span>] != <span class="tok-str">"No Error Found"</span>:
-    <span class="tok-key">raise</span> <span class="tok-fn">RuntimeError</span>(data[<span class="tok-str">"error"</span>])
+<span class="tok-key">if</span> resp.status_code != <span class="tok-num">200</span>:
+    <span class="tok-key">raise</span> <span class="tok-fn">RuntimeError</span>(<span class="tok-str">f"{resp.status_code}: {data.get('error')}"</span>)
 
 <span class="tok-fn">print</span>(data[<span class="tok-str">"content"</span>])</code></pre>
             </div>
@@ -297,13 +303,13 @@ data = resp.<span class="tok-fn">json</span>()
     master_key: <span class="tok-str">"RSRoute_my_key"</span>,
     model: <span class="tok-str">"openai/gpt-oss-120b"</span>,
     temperature: <span class="tok-num">0.7</span>,
-    max_tokens: <span class="tok-num">2048</span>,
+    max_tokens: <span class="tok-num">4096</span>,
   }),
 });
 
 <span class="tok-key">const</span> data = <span class="tok-key">await</span> resp.<span class="tok-fn">json</span>();
-<span class="tok-key">if</span> (data.error !== <span class="tok-str">"No Error Found"</span>) {
-  <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(data.error);
+<span class="tok-key">if</span> (!resp.ok) {
+  <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(`${resp.status}: ${data.error}`);
 }
 
 console.<span class="tok-fn">log</span>(data.content);</code></pre>
@@ -317,7 +323,7 @@ console.<span class="tok-fn">log</span>(data.content);</code></pre>
     "master_key": "RSRoute_my_key",
     "model": "openai/gpt-oss-120b",
     "temperature": 0.7,
-    "max_tokens": 2048
+    "max_tokens": 4096
   }'</span></code></pre>
             </div>
           </div>
@@ -347,44 +353,20 @@ console.<span class="tok-fn">log</span>(data.content);</code></pre>
             <h2>rsroute client</h2>
           </div>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="Groq chat model entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-q-cls" id="tab-q-cls" type="button">ChatGroq</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-q-init" id="tab-q-init" type="button">init_chat_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-q-cls" role="tabpanel" aria-labelledby="tab-q-cls">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGroq
 
 groq = ChatGroq(
     model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
     temperature=<span class="tok-num">0.7</span>,
-    max_tokens=<span class="tok-num">2048</span>,
+    max_tokens=<span class="tok-num">4096</span>,
 )
 
 result = groq.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Compute 42 * 42"</span>)
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
-            </div>
-            <div class="code-panel" id="panel-q-init" role="tabpanel" aria-labelledby="tab-q-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
-
-groq = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"groq"</span>,
-    model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
-    temperature=<span class="tok-num">0.7</span>,
-    max_tokens=<span class="tok-num">2048</span>,
-)
-
-result = groq.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Compute 42 * 42"</span>)
-<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
-            </div>
           </div>
 
           <h3>Agent</h3>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="Groq agent entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-q-ag-cls" id="tab-q-ag-cls" type="button">GroqAgent</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-q-ag-init" id="tab-q-ag-init" type="button">init_agent_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-q-ag-cls" role="tabpanel" aria-labelledby="tab-q-ag-cls">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GroqAgent
 
 agent = GroqAgent(
@@ -395,20 +377,6 @@ agent = GroqAgent(
 result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Compute 42 * 42"</span>)
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
 <span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
-            </div>
-            <div class="code-panel" id="panel-q-ag-init" role="tabpanel" aria-labelledby="tab-q-ag-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
-
-agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"groq"</span>,
-    tools=[calculator],
-    model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
-)
-
-result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Compute 42 * 42"</span>)
-<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
-<span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
-            </div>
           </div>
           <p>
             Constructor reference:
@@ -430,7 +398,8 @@ result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"C
             <li>
               Missing <code class="mono">GROQ_API_KEY</code> returns
               <code class="mono">error: "No Groq API Key Found, try to edit `.env`"</code> with
-              HTTP 200.
+              <strong>HTTP 503</strong> (<code class="mono">status_code: 503</code>), raising
+              <code class="mono">InvalidAPIkey</code> in the Python client.
             </li>
             <li>
               The parameter endpoint rewrites the <code class="mono">model</code> description to
@@ -503,7 +472,8 @@ result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"C
       <div class="footer-bottom">
         <span>&copy; 2026 ItzRustam (Rustam Bhadouriya) &middot; BSD-3-Clause</span>
         <div class="badge-row">
-          <span class="chip">v1-starter-version</span>
+          <span class="chip">server v1.1.0</span>
+          <span class="chip">client v0.1.3</span>
           <span class="chip">in development</span>
           <span class="chip chip--ok">&#9679; self-hosted</span>
         </div>

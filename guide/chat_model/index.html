@@ -107,8 +107,8 @@
             <a href="#overview">Overview</a>
             <a href="#install">Install &amp; key</a>
             <a href="#arguments">Arguments</a>
-            <a href="#providers">Per provider</a>
             <a href="#wrapper">Unified wrapper</a>
+            <a href="#providers">Per provider</a>
             <a href="#messages">Messages &amp; system prompt</a>
             <a href="#response">Return value</a>
             <a href="#rest">REST equivalent</a>
@@ -138,29 +138,12 @@
             response dictionary.
           </p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="Chat model entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-cm-class" id="tab-cm-class" type="button">Provider class</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-cm-init" id="tab-cm-init" type="button">init_chat_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-cm-class" role="tabpanel" aria-labelledby="tab-cm-class">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGemini
 
 gemini = ChatGemini(model=<span class="tok-str">"gemini-3.5-flash-lite"</span>)
 result = gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is GitHub?"</span>)
 
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
-            </div>
-            <div class="code-panel" id="panel-cm-init" role="tabpanel" aria-labelledby="tab-cm-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
-
-gemini = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"gemini"</span>,
-    model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
-)
-result = gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is GitHub?"</span>)
-
-<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
-            </div>
           </div>
           <p>
             <code class="mono">invoke()</code> is the canonical method. <code class="mono">__call__</code>
@@ -179,7 +162,7 @@ result = gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"
           <div class="code-wrap">
 <pre><code>pip install rsroute</code></pre>
           </div>
-          <p class="code-caption">Requires Python 3.14+.</p>
+          <p class="code-caption">Requires Python 3.10+.</p>
           <p>
             The client needs a master key. It resolves one in this order:
           </p>
@@ -264,7 +247,7 @@ rsroute_token=RSRoute_my_key</code></pre>
                   <td><code>max_tokens</code> <span class="opt">opt</span></td>
                   <td>int | None</td>
                   <td><code>None</code></td>
-                  <td>Omitted when <code>None</code>; server default is 2048 (4096 on OpenRouter and OpenAI).</td>
+                  <td>Omitted when <code>None</code>; server default is 4096 across all five providers.</td>
                 </tr>
                 <tr>
                   <td><code>timeout</code> <span class="opt">opt</span></td>
@@ -312,6 +295,49 @@ rsroute_token=RSRoute_my_key</code></pre>
           </div>
         </section>
 
+        <!-- ---------- Wrapper ---------- -->
+        <section id="wrapper">
+          <div class="guide-section-head">
+            <span class="eyebrow">Factory interface</span>
+            <h2>Unified wrapper (<code>init_chat_model</code>)</h2>
+          </div>
+          <p>
+            Instead of importing separate classes per provider, use
+            <code class="mono">init_chat_model(provider, ...)</code> exported from
+            <code class="mono">rsroute</code> (added in v0.1.2). It accepts
+            <code class="mono">"gemini"</code>, <code class="mono">"openai"</code>,
+            <code class="mono">"mistral"</code>, <code class="mono">"openrouter"</code>, or
+            <code class="mono">"groq"</code> (case-insensitive) and returns the matching estimator.
+          </p>
+          <div class="code-wrap">
+<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
+
+<span class="tok-com"># Common parameters work identically across providers</span>
+llm = <span class="tok-fn">init_chat_model</span>(
+    provider=<span class="tok-str">"gemini"</span>,
+    model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
+    temperature=<span class="tok-num">0.7</span>,
+    max_tokens=<span class="tok-num">4096</span>,
+    thinking_level=<span class="tok-str">"high"</span>,
+    use_response_api=<span class="tok-num">True</span>,  <span class="tok-com"># safely ignored for Gemini</span>
+)
+
+res = llm.<span class="tok-fn">invoke</span>(<span class="tok-str">"Compare transformer attention variants."</span>)
+<span class="tok-fn">print</span>(res[<span class="tok-str">"content"</span>])</code></pre>
+          </div>
+          <div class="callout">
+            <span class="callout__title">Automatic parameter filtering</span>
+            <p>
+              <code>init_chat_model</code> inspects the target class signature and only forwards
+              provider-specific arguments supported by that provider (e.g.
+              <code>thinking_level</code>/<code>thinking_budget</code> for Gemini,
+              <code>use_response_api</code>/<code>organization_id</code>/<code>max_retries</code> for OpenAI,
+              <code>app_title</code>/<code>app_url</code>/<code>app_categories</code>/<code>providers</code>/<code>max_retries</code> for OpenRouter).
+              It also accepts <code>max_token</code> as an alias for <code>max_tokens</code>.
+            </p>
+          </div>
+        </section>
+
         <!-- ---------- Per provider ---------- -->
         <section id="providers">
           <div class="guide-section-head">
@@ -331,33 +357,15 @@ rsroute_token=RSRoute_my_key</code></pre>
             <code class="mono">gemini-3.5-flash-lite</code>.
           </p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="Gemini chat model entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-cm-gem-class" id="tab-cm-gem-class" type="button">ChatGemini</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-cm-gem-init" id="tab-cm-gem-init" type="button">init_chat_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-cm-gem-class" role="tabpanel" aria-labelledby="tab-cm-gem-class">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGemini
 
 gemini = ChatGemini(
     model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
     temperature=<span class="tok-num">0.7</span>,
-    max_tokens=<span class="tok-num">2048</span>,
+    max_tokens=<span class="tok-num">4096</span>,
     thinking_level=<span class="tok-str">"high"</span>,
     thinking_budget=<span class="tok-num">1024</span>,
 )</code></pre>
-            </div>
-            <div class="code-panel" id="panel-cm-gem-init" role="tabpanel" aria-labelledby="tab-cm-gem-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
-
-gemini = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"gemini"</span>,
-    model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
-    temperature=<span class="tok-num">0.7</span>,
-    max_tokens=<span class="tok-num">2048</span>,
-    thinking_level=<span class="tok-str">"high"</span>,
-    thinking_budget=<span class="tok-num">1024</span>,
-)</code></pre>
-            </div>
           </div>
 
           <h3>ChatMistral</h3>
@@ -367,27 +375,12 @@ gemini = <span class="tok-fn">init_chat_model</span>(
             the same class.
           </p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="Mistral chat model entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-cm-mis-class" id="tab-cm-mis-class" type="button">ChatMistral</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-cm-mis-init" id="tab-cm-mis-init" type="button">init_chat_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-cm-mis-class" role="tabpanel" aria-labelledby="tab-cm-mis-class">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatMistral
 
 mistral = ChatMistral(
     model=<span class="tok-str">"mistral-small-2603"</span>,
     temperature=<span class="tok-num">0.7</span>,
 )</code></pre>
-            </div>
-            <div class="code-panel" id="panel-cm-mis-init" role="tabpanel" aria-labelledby="tab-cm-mis-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
-
-mistral = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"mistral"</span>,
-    model=<span class="tok-str">"mistral-small-2603"</span>,
-    temperature=<span class="tok-num">0.7</span>,
-)</code></pre>
-            </div>
           </div>
 
           <h3>ChatGroq</h3>
@@ -396,27 +389,12 @@ mistral = <span class="tok-fn">init_chat_model</span>(
             accept <code class="mono">top_p</code>.
           </p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="Groq chat model entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-cm-gro-class" id="tab-cm-gro-class" type="button">ChatGroq</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-cm-gro-init" id="tab-cm-gro-init" type="button">init_chat_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-cm-gro-class" role="tabpanel" aria-labelledby="tab-cm-gro-class">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGroq
 
 groq = ChatGroq(
     model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
     temperature=<span class="tok-num">0.7</span>,
 )</code></pre>
-            </div>
-            <div class="code-panel" id="panel-cm-gro-init" role="tabpanel" aria-labelledby="tab-cm-gro-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
-
-groq = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"groq"</span>,
-    model=<span class="tok-str">"openai/gpt-oss-120b"</span>,
-    temperature=<span class="tok-num">0.7</span>,
-)</code></pre>
-            </div>
           </div>
 
           <h3>ChatOpenRouter</h3>
@@ -427,11 +405,6 @@ groq = <span class="tok-fn">init_chat_model</span>(
             <code class="mono">providers</code>. Alias <code class="mono">OpenRouter</code>.
           </p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="OpenRouter chat model entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-cm-or-class" id="tab-cm-or-class" type="button">ChatOpenRouter</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-cm-or-init" id="tab-cm-or-init" type="button">init_chat_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-cm-or-class" role="tabpanel" aria-labelledby="tab-cm-or-class">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatOpenRouter
 
 openrouter = ChatOpenRouter(
@@ -441,19 +414,6 @@ openrouter = ChatOpenRouter(
     max_retries=<span class="tok-num">2</span>,
     providers={<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
 )</code></pre>
-            </div>
-            <div class="code-panel" id="panel-cm-or-init" role="tabpanel" aria-labelledby="tab-cm-or-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
-
-openrouter = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"openrouter"</span>,
-    model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
-    app_title=<span class="tok-str">"My App"</span>,
-    app_url=<span class="tok-str">"https://example.com"</span>,
-    max_retries=<span class="tok-num">2</span>,
-    providers={<span class="tok-str">"order"</span>: [<span class="tok-str">"DeepSeek"</span>]},
-)</code></pre>
-            </div>
           </div>
           <p>
             Full field reference:
@@ -468,11 +428,6 @@ openrouter = <span class="tok-fn">init_chat_model</span>(
             and default timeout of 60 seconds. Alias: <code class="mono">ChatOpenAI</code>.
           </p>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="OpenAI chat model entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-cm-oai-class" id="tab-cm-oai-class" type="button">ChatGPT</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-cm-oai-init" id="tab-cm-oai-init" type="button">init_chat_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-cm-oai-class" role="tabpanel" aria-labelledby="tab-cm-oai-class">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGPT
 
 client = ChatGPT(
@@ -482,110 +437,11 @@ client = ChatGPT(
     timeout=<span class="tok-num">60</span>,
     organization_id=<span class="tok-str">"org-xxxxxxxx"</span>,  <span class="tok-com"># or leave None for auto-detect</span>
 )</code></pre>
-            </div>
-            <div class="code-panel" id="panel-cm-oai-init" role="tabpanel" aria-labelledby="tab-cm-oai-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
-
-client = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"openai"</span>,
-    model=<span class="tok-str">"gpt-6-luna"</span>,
-    temperature=<span class="tok-num">0.7</span>,
-    max_tokens=<span class="tok-num">4096</span>,
-    timeout=<span class="tok-num">60</span>,
-    organization_id=<span class="tok-str">"org-xxxxxxxx"</span>,  <span class="tok-com"># or leave None for auto-detect</span>
-)</code></pre>
-            </div>
           </div>
           <p>
             Full field reference:
             <a class="inline-link" href="../openai/index.html">OpenAI guide</a>.
           </p>
-        </section>
-
-        <!-- ---------- Unified wrapper ---------- -->
-        <section id="wrapper">
-          <div class="guide-section-head">
-            <span class="eyebrow">One entry point</span>
-            <h2>Unified wrapper</h2>
-          </div>
-          <p>
-            <code class="mono">init_chat_model()</code> picks the class for you from a
-            <code class="mono">provider</code> string, which is handy when the provider is
-            configuration rather than code.
-          </p>
-          <div class="code-wrap">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
-
-model = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"openrouter"</span>,
-    model=<span class="tok-str">"deepseek/deepseek-v4.1-flash"</span>,
-    app_title=<span class="tok-str">"My App"</span>,
-    temperature=<span class="tok-num">0.5</span>,
-)
-
-<span class="tok-fn">print</span>(<span class="tok-fn">type</span>(model).__name__)  <span class="tok-com"># ChatOpenRouter</span>
-<span class="tok-fn">print</span>(model.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello"</span>)[<span class="tok-str">"content"</span>])</code></pre>
-          </div>
-          <p>
-            Valid keys are <code class="mono">gemini</code>, <code class="mono">openai</code>,
-            <code class="mono">mistral</code>, <code class="mono">openrouter</code> and
-            <code class="mono">groq</code> — matched case-insensitively after trimming. An unknown
-            key raises <code class="mono">ValueError</code>.
-          </p>
-          <p>
-            The returned object is the same class you would have constructed directly, so
-            <code class="mono">invoke()</code>, <code class="mono">get_params()</code> and the
-            response envelope behave identically.
-          </p>
-
-          <h3>How arguments are routed</h3>
-          <p>
-            Common arguments are passed through as-is. Extra keywords are matched against the
-            target class signature, so provider-specific options work without importing the class:
-          </p>
-          <div class="code-wrap">
-<pre><code><span class="tok-com"># Gemini keeps the thinking controls</span>
-gemini = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"gemini"</span>,
-    thinking_level=<span class="tok-str">"high"</span>,
-    thinking_budget=<span class="tok-num">1024</span>,
-)
-
-<span class="tok-com"># Groq does not declare them, so they are dropped</span>
-groq = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"groq"</span>,
-    thinking_level=<span class="tok-str">"high"</span>,
-)</code></pre>
-          </div>
-          <div class="callout callout--warn">
-            <span class="callout__title">Unsupported keywords fail silently</span>
-            <p>
-              A keyword the provider class does not declare is discarded — no
-              <code>TypeError</code>, no warning. Check <code>get_params()</code> if a setting
-              seems to have no effect.
-            </p>
-          </div>
-
-          <h3>Wrapper defaults</h3>
-          <ul>
-            <li>
-              <code class="mono">temperature</code> defaults to <code class="mono">0.7</code> and
-              is always sent. Pass <code class="mono">temperature=None</code> to omit it.
-            </li>
-            <li>
-              <code class="mono">max_token</code> is accepted as an alias for
-              <code class="mono">max_tokens</code>.
-            </li>
-            <li>
-              Any argument left as <code class="mono">None</code> is dropped before the class is
-              built, so it never appears in the request body.
-            </li>
-          </ul>
-          <div class="code-wrap">
-<pre><code><span class="tok-com"># max_token is normalised to max_tokens</span>
-groq = <span class="tok-fn">init_chat_model</span>(provider=<span class="tok-str">"groq"</span>, max_token=<span class="tok-num">512</span>)
-<span class="tok-fn">print</span>(groq.<span class="tok-fn">get_params</span>())  <span class="tok-com"># {'max_tokens': 512, 'temperature': 0.7}</span></code></pre>
-          </div>
         </section>
 
         <!-- ---------- Messages ---------- -->
@@ -646,28 +502,55 @@ gemini.<span class="tok-fn">invoke</span>(query=[
         <!-- ---------- Response ---------- -->
         <section id="response">
           <div class="guide-section-head">
-            <span class="eyebrow">Output</span>
-            <h2>Return value</h2>
+            <span class="eyebrow">Output &amp; errors</span>
+            <h2>Return value &amp; errors</h2>
           </div>
           <p>
-            <code class="mono">invoke()</code> returns the parsed JSON body as a plain
-            <code class="mono">dict</code>. It does not raise on provider errors — check
-            <code class="mono">error</code> yourself.
+            On HTTP <code class="mono">200</code>, <code class="mono">invoke()</code> returns the
+            parsed JSON body as a <code class="mono">dict</code> (including
+            <code class="mono">"status_code": 200</code>). As of <code class="mono">rsroute</code>
+            v0.1.3, it checks that <code class="mono">"status_code"</code> is present and runs
+            <code class="mono">verify_status()</code> — raising a typed subclass of
+            <code class="mono">RSRouteError</code> on any non-200 status.
           </p>
           <div class="code-wrap">
-<pre><code>result = gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello"</span>)
+<pre><code><span class="tok-key">from</span> rsroute.error <span class="tok-key">import</span> (
+    AuthenticationError,
+    InvalidAPIkey,
+    InvalidRequest,
+    RateLimitError,
+    RSRouteError,
+    SchemaError,
+    TimeOutError,
+)
 
-<span class="tok-key">if</span> result[<span class="tok-str">"error"</span>] != <span class="tok-str">"No Error Found"</span>:
-    <span class="tok-key">raise</span> <span class="tok-fn">RuntimeError</span>(result[<span class="tok-str">"error"</span>])
-
-<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
-<span class="tok-fn">print</span>(result[<span class="tok-str">"usage_metadata"</span>])</code></pre>
+<span class="tok-key">try</span>:
+    result = gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Hello"</span>)
+    <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
+    <span class="tok-fn">print</span>(result[<span class="tok-str">"usage_metadata"</span>])
+<span class="tok-key">except</span> AuthenticationError:
+    <span class="tok-fn">print</span>(<span class="tok-str">"Invalid or missing master_key (401)"</span>)
+<span class="tok-key">except</span> InvalidAPIkey:
+    <span class="tok-fn">print</span>(<span class="tok-str">"Provider API key missing in server .env (503)"</span>)
+<span class="tok-key">except</span> (InvalidRequest, RateLimitError, TimeOutError, SchemaError) <span class="tok-key">as</span> exc:
+    <span class="tok-fn">print</span>(<span class="tok-str">f"Request failed ({exc.status_code}): {exc}"</span>)
+<span class="tok-key">except</span> RSRouteError <span class="tok-key">as</span> exc:
+    <span class="tok-fn">print</span>(<span class="tok-str">f"Server/upstream error ({exc.status_code}): {exc}"</span>)</code></pre>
           </div>
           <p>
-            The only exception the client raises itself is
-            <code class="mono">RuntimeError</code>, when the HTTP request fails outright
-            (connection refused, DNS failure, timeout).
+            Summary of client exceptions raised by <code class="mono">invoke()</code>:
           </p>
+          <ul>
+            <li><code class="mono">InvalidRequest</code> (<code class="mono">400</code>) — invalid query, bad init params, or missing OpenAI organization ID.</li>
+            <li><code class="mono">AuthenticationError</code> (<code class="mono">401</code>) — invalid or missing <code class="mono">master_key</code>.</li>
+            <li><code class="mono">SchemaError</code> (<code class="mono">422</code>) — server JSON lacked <code class="mono">status_code</code> (e.g. FastAPI 422 validation failure).</li>
+            <li><code class="mono">RateLimitError</code> (<code class="mono">429</code>) — upstream provider rate limit or quota exceeded.</li>
+            <li><code class="mono">RSRouteError</code> (<code class="mono">500</code>) — server <code class="mono">.env</code> misconfiguration or internal error.</li>
+            <li><code class="mono">InvalidAPIkey</code> (<code class="mono">503</code>) — provider API key missing in server <code class="mono">.env</code>.</li>
+            <li><code class="mono">TimeOutError</code> (<code class="mono">504</code>) — upstream provider timed out.</li>
+            <li><code class="mono">UnknownError</code> (inherits <code class="mono">RSRouteError</code>) — other non-200 status codes such as <code class="mono">502 Bad Gateway</code>.</li>
+            <li><code class="mono">RuntimeError</code> — HTTP transport error (connection refused, DNS failure, client timeout).</li>
+          </ul>
           <p>
             <code class="mono">get_params()</code> returns the parameters the client sent, with
             <code class="mono">master_key</code> stripped out — useful for logging.
@@ -786,7 +669,8 @@ console.<span class="tok-fn">log</span>(data.content);</code></pre>
       <div class="footer-bottom">
         <span>&copy; 2026 ItzRustam (Rustam Bhadouriya) &middot; BSD-3-Clause</span>
         <div class="badge-row">
-          <span class="chip">v1-starter-version</span>
+          <span class="chip">server v1.1.0</span>
+          <span class="chip">client v0.1.3</span>
           <span class="chip">in development</span>
           <span class="chip chip--ok">&#9679; self-hosted</span>
         </div>

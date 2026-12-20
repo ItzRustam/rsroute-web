@@ -140,7 +140,7 @@
             <span class="callout__title">Only provider with reasoning controls</span>
             <p>
               <code>thinking_level</code> and <code>thinking_budget</code> are accepted on Gemini
-              routes only. Mistral, Groq and OpenRouter ignore them.
+              routes only. Mistral, Groq, OpenRouter and OpenAI ignore them.
             </p>
           </div>
         </section>
@@ -208,7 +208,7 @@
                 <tr>
                   <td><code>query</code> <span class="opt">opt</span></td>
                   <td>any</td>
-                  <td><code>"Hello"</code></td>
+                  <td><code>"Explain Space-Time Theory in 50 Words."</code></td>
                   <td>String is wrapped into a user message; a list is passed through.</td>
                 </tr>
                 <tr>
@@ -232,8 +232,14 @@
                 <tr>
                   <td><code>max_tokens</code> <span class="opt">opt</span></td>
                   <td>integer</td>
-                  <td><code>2048</code></td>
+                  <td><code>4096</code></td>
                   <td>Upper bound on generated tokens.</td>
+                </tr>
+                <tr>
+                  <td><code>max_retries</code> <span class="opt">opt</span></td>
+                  <td>integer</td>
+                  <td><code>2</code></td>
+                  <td>Maximum automated retry attempts on request failure.</td>
                 </tr>
                 <tr>
                   <td><code>top_p</code> <span class="opt">opt</span></td>
@@ -296,7 +302,7 @@ resp = requests.<span class="tok-fn">post</span>(
         <span class="tok-str">"master_key"</span>: <span class="tok-str">"RSRoute_my_key"</span>,
         <span class="tok-str">"model"</span>: <span class="tok-str">"gemini-3.5-flash-lite"</span>,
         <span class="tok-str">"temperature"</span>: <span class="tok-num">0.7</span>,
-        <span class="tok-str">"max_tokens"</span>: <span class="tok-num">2048</span>,
+        <span class="tok-str">"max_tokens"</span>: <span class="tok-num">4096</span>,
         <span class="tok-str">"top_p"</span>: <span class="tok-num">1.0</span>,
         <span class="tok-str">"thinking_level"</span>: <span class="tok-str">"high"</span>,
         <span class="tok-str">"thinking_budget"</span>: <span class="tok-num">1024</span>,
@@ -305,8 +311,8 @@ resp = requests.<span class="tok-fn">post</span>(
 )
 
 data = resp.<span class="tok-fn">json</span>()
-<span class="tok-key">if</span> data[<span class="tok-str">"error"</span>] != <span class="tok-str">"No Error Found"</span>:
-    <span class="tok-key">raise</span> <span class="tok-fn">RuntimeError</span>(data[<span class="tok-str">"error"</span>])
+<span class="tok-key">if</span> resp.status_code != <span class="tok-num">200</span>:
+    <span class="tok-key">raise</span> <span class="tok-fn">RuntimeError</span>(<span class="tok-str">f"{resp.status_code}: {data.get('error')}"</span>)
 
 <span class="tok-fn">print</span>(data[<span class="tok-str">"content"</span>])</code></pre>
             </div>
@@ -320,7 +326,7 @@ data = resp.<span class="tok-fn">json</span>()
     master_key: <span class="tok-str">"RSRoute_my_key"</span>,
     model: <span class="tok-str">"gemini-3.5-flash-lite"</span>,
     temperature: <span class="tok-num">0.7</span>,
-    max_tokens: <span class="tok-num">2048</span>,
+    max_tokens: <span class="tok-num">4096</span>,
     top_p: <span class="tok-num">1.0</span>,
     thinking_level: <span class="tok-str">"high"</span>,
     thinking_budget: <span class="tok-num">1024</span>,
@@ -328,8 +334,8 @@ data = resp.<span class="tok-fn">json</span>()
 });
 
 <span class="tok-key">const</span> data = <span class="tok-key">await</span> resp.<span class="tok-fn">json</span>();
-<span class="tok-key">if</span> (data.error !== <span class="tok-str">"No Error Found"</span>) {
-  <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(data.error);
+<span class="tok-key">if</span> (!resp.ok) {
+  <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(`${resp.status}: ${data.error}`);
 }
 
 console.<span class="tok-fn">log</span>(data.content);</code></pre>
@@ -343,7 +349,7 @@ console.<span class="tok-fn">log</span>(data.content);</code></pre>
     "master_key": "RSRoute_my_key",
     "model": "gemini-3.5-flash-lite",
     "temperature": 0.7,
-    "max_tokens": 2048,
+    "max_tokens": 4096,
     "top_p": 1.0,
     "thinking_level": "high",
     "thinking_budget": 1024
@@ -381,48 +387,22 @@ console.<span class="tok-fn">log</span>(data.content);</code></pre>
             <h2>rsroute client</h2>
           </div>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="Gemini chat model entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-g-cls" id="tab-g-cls" type="button">ChatGemini</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-g-init" id="tab-g-init" type="button">init_chat_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-g-cls" role="tabpanel" aria-labelledby="tab-g-cls">
 <pre><code><span class="tok-key">from</span> rsroute.chat_models <span class="tok-key">import</span> ChatGemini
 
 gemini = ChatGemini(
     model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
     temperature=<span class="tok-num">0.7</span>,
-    max_tokens=<span class="tok-num">2048</span>,
+    max_tokens=<span class="tok-num">4096</span>,
     thinking_level=<span class="tok-str">"high"</span>,
     thinking_budget=<span class="tok-num">1024</span>,
 )
 
 result = gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Explain vector databases"</span>)
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
-            </div>
-            <div class="code-panel" id="panel-g-init" role="tabpanel" aria-labelledby="tab-g-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_chat_model
-
-gemini = <span class="tok-fn">init_chat_model</span>(
-    provider=<span class="tok-str">"gemini"</span>,
-    model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
-    temperature=<span class="tok-num">0.7</span>,
-    max_tokens=<span class="tok-num">2048</span>,
-    thinking_level=<span class="tok-str">"high"</span>,
-    thinking_budget=<span class="tok-num">1024</span>,
-)
-
-result = gemini.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"Explain vector databases"</span>)
-<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])</code></pre>
-            </div>
           </div>
 
           <h3>Agent</h3>
           <div class="code-wrap">
-            <div class="code-tabs" role="tablist" aria-label="Gemini agent entry points">
-              <button class="code-tab" role="tab" aria-selected="true" aria-controls="panel-g-ag-cls" id="tab-g-ag-cls" type="button">GeminiAgent</button>
-              <button class="code-tab" role="tab" aria-selected="false" aria-controls="panel-g-ag-init" id="tab-g-ag-init" type="button">init_agent_model</button>
-            </div>
-            <div class="code-panel is-active" id="panel-g-ag-cls" role="tabpanel" aria-labelledby="tab-g-ag-cls">
 <pre><code><span class="tok-key">from</span> rsroute.agents <span class="tok-key">import</span> GeminiAgent
 
 agent = GeminiAgent(
@@ -435,22 +415,6 @@ agent = GeminiAgent(
 result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is the weather in Paris?"</span>)
 <span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
 <span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
-            </div>
-            <div class="code-panel" id="panel-g-ag-init" role="tabpanel" aria-labelledby="tab-g-ag-init">
-<pre><code><span class="tok-key">from</span> rsroute <span class="tok-key">import</span> init_agent_model
-
-agent = <span class="tok-fn">init_agent_model</span>(
-    provider=<span class="tok-str">"gemini"</span>,
-    tools=[web_search],
-    model=<span class="tok-str">"gemini-3.5-flash-lite"</span>,
-    max_tool_calls=<span class="tok-num">12</span>,
-    thinking_level=<span class="tok-str">"high"</span>,
-)
-
-result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"What is the weather in Paris?"</span>)
-<span class="tok-fn">print</span>(result[<span class="tok-str">"content"</span>])
-<span class="tok-fn">print</span>(result[<span class="tok-str">"tools_used"</span>])</code></pre>
-            </div>
           </div>
           <p>
             Constructor reference:
@@ -474,7 +438,8 @@ result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"W
             <li>
               Missing <code class="mono">GOOGLE_API_KEY</code> returns
               <code class="mono">error: "No Google API Key Found, try to edit `.env`"</code> with
-              HTTP 200.
+              <strong>HTTP 503</strong> (<code class="mono">status_code: 503</code>), raising
+              <code class="mono">InvalidAPIkey</code> in the Python client.
             </li>
             <li>
               <code class="mono">thinking_level</code> and <code class="mono">thinking_budget</code>
@@ -547,7 +512,8 @@ result = agent.<span class="tok-fn">invoke</span>(query=<span class="tok-str">"W
       <div class="footer-bottom">
         <span>&copy; 2026 ItzRustam (Rustam Bhadouriya) &middot; BSD-3-Clause</span>
         <div class="badge-row">
-          <span class="chip">v1-starter-version</span>
+          <span class="chip">server v1.1.0</span>
+          <span class="chip">client v0.1.3</span>
           <span class="chip">in development</span>
           <span class="chip chip--ok">&#9679; self-hosted</span>
         </div>
