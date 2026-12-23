@@ -7,10 +7,12 @@
 
   var root = document.documentElement;
   var STORAGE_KEY = "rsroute-theme";
+  var LIGHT_BG = "#ffffff";
+  var DARK_BG = "#111214";
   var mql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
   /* ------------------------------------------------------------------ */
-  /* Theme                                                              */
+  /* Theme (light / dark)                                               */
   /* ------------------------------------------------------------------ */
   var themeToggle = document.getElementById("themeToggle");
   var themeColorMetas = document.querySelectorAll('meta[name="theme-color"]');
@@ -35,12 +37,14 @@
   function syncThemeChrome(theme) {
     if (themeToggle) {
       var next = theme === "dark" ? "light" : "dark";
-      themeToggle.setAttribute("aria-label", "Switch to " + next + " theme");
-      themeToggle.setAttribute("title", "Switch to " + next + " theme");
+      themeToggle.setAttribute("aria-label", "Switch to " + next + " mode");
+      themeToggle.setAttribute("title", "Switch to " + next + " mode");
       themeToggle.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+      var label = themeToggle.querySelector(".theme-toggle__label");
+      if (label) label.textContent = next === "dark" ? "Dark" : "Light";
     }
     themeColorMetas.forEach(function (meta) {
-      meta.setAttribute("content", theme === "dark" ? "#070a12" : "#f7f8fc");
+      meta.setAttribute("content", theme === "dark" ? DARK_BG : LIGHT_BG);
     });
   }
 
@@ -50,7 +54,6 @@
     if (persist) storeTheme(theme);
   }
 
-  // theme-init.js already set the attribute before paint; just sync the UI.
   syncThemeChrome(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
 
   if (themeToggle) {
@@ -60,7 +63,6 @@
     });
   }
 
-  // Follow the OS only while the visitor has not chosen explicitly.
   if (mql) {
     var onSchemeChange = function (e) {
       if (!readStoredTheme()) applyTheme(e.matches ? "dark" : "light", false);
@@ -112,7 +114,6 @@
       closeMenu();
     });
 
-    // Reset when resizing back up to desktop.
     var desktopMql = window.matchMedia("(min-width: 861px)");
     var onDesktop = function (e) {
       if (e.matches) closeMenu();
@@ -191,30 +192,62 @@
   });
 
   /* ------------------------------------------------------------------ */
-  /* Reveal on scroll                                                   */
+  /* Copy-to-clipboard on code blocks (respects active tab)             */
   /* ------------------------------------------------------------------ */
-  var revealEls = document.querySelectorAll(".reveal");
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".code-wrap").forEach(function (wrap) {
+    if (!wrap.querySelector("pre") || wrap.querySelector(".copy-btn")) return;
 
-  if (reduceMotion || !("IntersectionObserver" in window)) {
-    revealEls.forEach(function (el) {
-      el.classList.add("is-visible");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.setAttribute("aria-label", "Copy code to clipboard");
+
+    btn.addEventListener("click", function () {
+      var pre = wrap.querySelector(".code-panel.is-active pre") || wrap.querySelector("pre");
+      if (!pre) return;
+      var text = pre.innerText;
+
+      var done = function (ok) {
+        btn.textContent = ok ? "Copied" : "Failed";
+        btn.classList.toggle("is-done", ok);
+        window.setTimeout(function () {
+          btn.textContent = "Copy";
+          btn.classList.remove("is-done");
+        }, 1600);
+      };
+
+      var legacyCopy = function () {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-1000px";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          done(ok);
+        } catch (e) {
+          done(false);
+        }
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          function () {
+            done(true);
+          },
+          legacyCopy
+        );
+      } else {
+        legacyCopy();
+      }
     });
-  } else {
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          io.unobserve(entry.target);
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 }
-    );
-    revealEls.forEach(function (el) {
-      io.observe(el);
-    });
-  }
+
+    wrap.appendChild(btn);
+  });
 
   /* ------------------------------------------------------------------ */
   /* Active nav link while scrolling                                    */

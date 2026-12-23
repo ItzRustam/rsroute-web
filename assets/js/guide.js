@@ -1,6 +1,6 @@
 /* ==========================================================================
    RSRoute — guide pages
-   Sidebar scroll-spy + copy buttons. Vanilla JS, no dependencies.
+   Sidebar scroll-spy + smooth anchors. Copy buttons are handled by main.js.
    ========================================================================== */
 (function () {
   "use strict";
@@ -49,69 +49,10 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Copy-to-clipboard on code blocks                                   */
+  /* Smooth in-page anchors (respect reduced motion)                    */
   /* ------------------------------------------------------------------ */
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  document.querySelectorAll(".guide-content .code-wrap").forEach(function (wrap) {
-    var pre = wrap.querySelector("pre");
-    if (!pre) return;
-
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "copy-btn";
-    btn.textContent = "Copy";
-    btn.setAttribute("aria-label", "Copy code to clipboard");
-
-    btn.addEventListener("click", function () {
-      var text = pre.innerText;
-
-      var done = function (ok) {
-        btn.textContent = ok ? "Copied" : "Failed";
-        btn.classList.toggle("is-done", ok);
-        window.setTimeout(function () {
-          btn.textContent = "Copy";
-          btn.classList.remove("is-done");
-        }, 1600);
-      };
-
-      // Fallback for non-secure contexts (file://, plain http on a LAN IP)
-      // and for browsers that expose the API but reject the write.
-      var legacyCopy = function () {
-        try {
-          var ta = document.createElement("textarea");
-          ta.value = text;
-          ta.setAttribute("readonly", "");
-          ta.style.position = "fixed";
-          ta.style.top = "-1000px";
-          document.body.appendChild(ta);
-          ta.select();
-          var ok = document.execCommand("copy");
-          document.body.removeChild(ta);
-          done(ok);
-        } catch (e) {
-          done(false);
-        }
-      };
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(
-          function () {
-            done(true);
-          },
-          legacyCopy
-        );
-      } else {
-        legacyCopy();
-      }
-    });
-
-    wrap.appendChild(btn);
-  });
-
-  /* ------------------------------------------------------------------ */
-  /* Smooth in-page anchors (respect reduced motion)                    */
-  /* ------------------------------------------------------------------ */
   document.querySelectorAll(".guide-nav a[href^='#']").forEach(function (link) {
     link.addEventListener("click", function (e) {
       var id = link.getAttribute("href").slice(1);
