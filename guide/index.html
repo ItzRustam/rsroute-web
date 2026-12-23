@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Guide — RSRoute</title>
   <meta name="description" content="Complete RSRoute guide: what the gateway is, every server parameter it accepts, REST API examples in Python and JavaScript, and the rsroute Python client." />
-  <meta name="theme-color" content="#f7f8fc" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#070a12" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
   <meta name="color-scheme" content="light dark" />
 
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
@@ -43,7 +43,7 @@
 
       <div class="header-actions">
         <button class="theme-toggle" id="themeToggle" type="button"
-                aria-label="Switch to dark theme" title="Toggle theme">
+                aria-label="Switch to dark mode" title="Switch to dark mode">
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
@@ -53,6 +53,7 @@
             <circle cx="12" cy="12" r="4" />
             <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
           </svg>
+          <span class="theme-toggle__label">Dark</span>
         </button>
 
         <a class="btn btn--primary btn--sm" href="../index.html#quickstart">
@@ -190,80 +191,65 @@
             <a class="provider-card" href="gemini/index.html">
               <div class="provider-card__top">
                 <h3>Google Gemini</h3>
-                <span class="chip chip--ok">live</span>
+                <span class="status-tag status-tag--ok">live</span>
               </div>
               <p>
                 Gemini chat and agent routes, plus the only provider with
                 <code class="mono">thinking_level</code> and <code class="mono">thinking_budget</code>.
               </p>
-              <div class="provider-card__meta">
-                <span class="chip">/v1/gemini</span>
-                <span class="chip">top_p</span>
-              </div>
+              <div class="provider-card__meta">/v1/gemini &middot; top_p</div>
               <span class="provider-card__cta">Open guide →</span>
             </a>
 
             <a class="provider-card" href="mistral/index.html">
               <div class="provider-card__top">
                 <h3>MistralAI</h3>
-                <span class="chip chip--ok">live</span>
+                <span class="status-tag status-tag--ok">live</span>
               </div>
               <p>
                 Mistral chat and agent routes with the standard parameter set and
                 <code class="mono">top_p</code> support.
               </p>
-              <div class="provider-card__meta">
-                <span class="chip">/v1/mistral</span>
-                <span class="chip">top_p</span>
-              </div>
+              <div class="provider-card__meta">/v1/mistral &middot; top_p</div>
               <span class="provider-card__cta">Open guide →</span>
             </a>
 
             <a class="provider-card" href="groq/index.html">
               <div class="provider-card__top">
                 <h3>Groq</h3>
-                <span class="chip chip--ok">live</span>
+                <span class="status-tag status-tag--ok">live</span>
               </div>
               <p>
                 Groq chat and agent routes. <code class="mono">top_p</code> is not supported and is
                 removed from the parameter info.
               </p>
-              <div class="provider-card__meta">
-                <span class="chip">/v1/groq</span>
-                <span class="chip">no top_p</span>
-              </div>
+              <div class="provider-card__meta">/v1/groq &middot; no top_p</div>
               <span class="provider-card__cta">Open guide →</span>
             </a>
 
             <a class="provider-card" href="openrouter/index.html">
               <div class="provider-card__top">
                 <h3>OpenRouter</h3>
-                <span class="chip chip--ok">live</span>
+                <span class="status-tag status-tag--ok">live</span>
               </div>
               <p>
                 Hundreds of models behind one route, with provider routing preferences, app
                 attribution and retries.
               </p>
-              <div class="provider-card__meta">
-                <span class="chip">/v1/openrouter</span>
-                <span class="chip">providers</span>
-              </div>
+              <div class="provider-card__meta">/v1/openrouter &middot; providers</div>
               <span class="provider-card__cta">Open guide →</span>
             </a>
 
             <a class="provider-card" href="openai/index.html">
               <div class="provider-card__top">
                 <h3>OpenAI</h3>
-                <span class="chip chip--ok">new</span>
+                <span class="status-tag status-tag--ok">new</span>
               </div>
               <p>
                 OpenAI chat and agent routes with gpt-6-luna default, org ID auto-detection,
                 and Responses API support.
               </p>
-              <div class="provider-card__meta">
-                <span class="chip">/v1/openai</span>
-                <span class="chip">gpt-6-luna</span>
-              </div>
+              <div class="provider-card__meta">/v1/openai &middot; gpt-6-luna</div>
               <span class="provider-card__cta">Open guide →</span>
             </a>
           </div>
@@ -949,12 +935,7 @@ client = ChatGemini(model=<span class="tok-str">"gemini-3.5-flash-lite"</span>)
 
       <div class="footer-bottom">
         <span>&copy; 2026 ItzRustam (Rustam Bhadouriya) &middot; BSD-3-Clause</span>
-        <div class="badge-row">
-          <span class="chip">server v1.1.0</span>
-          <span class="chip">client v0.1.3</span>
-          <span class="chip">in development</span>
-          <span class="chip chip--ok">&#9679; self-hosted</span>
-        </div>
+        <div class="footer-meta">server v1.1.0 &middot; client v0.1.3 &middot; in development &middot; self-hosted</div>
       </div>
     </div>
   </footer>

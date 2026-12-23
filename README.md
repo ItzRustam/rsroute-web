@@ -27,11 +27,11 @@ website/
     │   └── guide.css           # guide layout: sidebar, param tables, callouts, pager
     ├── js/
     │   ├── theme-init.js       # runs before first paint (prevents theme flash)
-    │   ├── main.js             # theme toggle, mobile nav, tabs, scroll effects
-    │   └── guide.js            # sidebar scroll-spy, copy buttons, smooth anchors
+    │   ├── main.js             # theme toggle, mobile nav, tabs, copy buttons, scroll spy
+    │   └── guide.js            # sidebar scroll-spy and smooth anchors
     └── img/
-        ├── logo.svg            # logo with gradient background (badge)
-        ├── logo-mark.svg       # logo without background (transparent mark)
+        ├── logo.svg            # solid dark badge used in header and footer
+        ├── logo-mark.svg       # standalone transparent branching mark
         └── favicon.svg         # browser tab icon
 ```
 
@@ -119,29 +119,32 @@ All colours are CSS custom properties at the top of `assets/css/styles.css`:
 
 ```css
 :root {
-  --brand-1: #4f46e5;
-  --brand-2: #7c3aed;
-  --brand-3: #06b6d4;
-  --accent:  #4f46e5;
+  --bg: #ffffff;
+  --text: #18181b;
+  --accent: #1d4ed8;
+  --btn-primary-bg: #18181b;
   /* ... */
 }
 
 html[data-theme="dark"] {
-  --accent: #8b8cf9;
+  --bg: #111214;
+  --text: #f1f3f5;
+  --accent: #60a5fa;
+  --btn-primary-bg: #f1f3f5;
   /* ... */
 }
 ```
 
-Change the three `--brand-*` values to re-skin the whole site, including the
-gradient text, buttons, and the CTA band.
+Adjust `--bg`, `--text`, `--accent`, and `--btn-primary-*` to customise the white and
+dark themes cleanly across all pages.
 
 ### Logo
 
-- `assets/img/logo.svg` — gradient badge, used in the header and footer.
-- `assets/img/logo-mark.svg` — transparent mark, used inside the hero diagram.
+- `assets/img/logo.svg` — solid charcoal badge, used in the header and footer.
+- `assets/img/logo-mark.svg` — transparent mark.
 - `assets/img/favicon.svg` — tab icon.
 
-All three are hand-written SVG, so you can edit the paths or gradients directly.
+All three are hand-written flat SVGs with no gradients or blur filters.
 
 ### Content
 
@@ -198,6 +201,7 @@ Modern evergreen browsers (Chrome, Edge, Firefox, Safari). The layout uses CSS G
 custom properties, and `clamp()` — all widely supported. `backdrop-filter` on the
 sticky header degrades to a solid background where unsupported.
 
-`guide.js` uses `navigator.clipboard` for the copy buttons, with an
+`main.js` injects copy-to-clipboard buttons into every `.code-wrap` (including
+homepage examples and active tab panels), using `navigator.clipboard` with an
 `execCommand("copy")` fallback for non-secure contexts such as `file://` or plain
 HTTP on a LAN address.
